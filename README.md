@@ -5,7 +5,7 @@
 </a>
 <br/>
 <br/>
-  
+
 [![License](https://img.shields.io/badge/License-MIT-yellow)](https://github.com/AyhanMansur/AyhanX-Agent/blob/main/LICENSE)
 [![Version](https://img.shields.io/badge/version-5.0.0-40E0D0?logo=Version&logoColor=black)](https://github.com/AyhanMansur/AyhanX-Agent)
 [![Linux](https://img.shields.io/badge/Linux-Any-FCC624?logo=linux&logoColor=black)](https://linux.org)
@@ -18,35 +18,35 @@
 
 ---
 
-## 🌟 درباره پروژه
+## 🌟 About the Project
 
-**AyhanX-Agent** یک کلاینت ترمینالی و وب پریمیوم و تک‌فایلی برای چت تعاملی با **۲۴ ارائه‌دهنده‌ی LLM** است — از DeepSeek، OpenRouter، Groq، Google AI Studio، Mistral، NVIDIA NIM و xAI گرفته تا مدل‌های کاملاً لوکال (Ollama، LM Studio، vLLM، llama.cpp، LocalAI).
+**AyhanX-Agent** is a premium, single-file terminal and web client for interactive chat with **24 LLM providers** — from DeepSeek, OpenRouter, Groq, Google AI Studio, Mistral, NVIDIA NIM and xAI all the way to fully local models (Ollama, LM Studio, vLLM, llama.cpp, LocalAI).
 
-طراحی آن از **Claude Code** و **Apple's Fluid Interfaces** الهام گرفته و ترکیبی از رابط گرادیانت مدرن، پاسخ‌های streaming زنده، Agent Mode با **۱۰ ابزار قدرتمند** (نوشتن فایل، اجرای شل، اجرای پایتون و …)، و نصب کاملاً خودکار را در یک اسکریپت ارائه می‌دهد.
+Its design is inspired by **Claude Code** and **Apple's Fluid Interfaces**, combining a modern gradient UI, live streaming responses, Agent Mode with **10 powerful tools** (file writing, shell execution, Python execution, …), and fully automatic installation in a single script.
 
-هدف: **یک دستور اجرا کن، مستقیم وارد چت شو.**
+Goal: **Run one command, jump straight into chat.**
 
-> 🔒 **بدون منو، بدون پیکربندی دستی.** یک دستور بزن، وارد چت شو — ترمینال یا مرورگر.
+> 🔒 **No menu, no manual configuration.** Run one command, enter chat — terminal or browser.
 
-| | قابلیت‌های AyhanX-Agent |
+| | AyhanX-Agent Features |
 |---|---|
-| 🎨 | **رابط ترمینالی پریمیوم** — لوگوی گرادیانت، chip مدل و حالت، bottom toolbar زنده |
-| 🌐 | **Web UI کامل** — رابط مرورگری با design Apple-style، در `http://localhost:8080` |
-| 🌊 | **پاسخ‌های streaming** — رندر زنده Markdown در هر دو رابط |
-| 🛠️ | **Agent Mode قدرتمند** — ۱۰ ابزار داخلی با دسترسی کامل به فایل‌سیستم و ترمینال |
-| 💾 | **مدیریت گفتگو** — ذخیره/بارگذاری خودکار + `last.json` برای resume |
-| 🔄 | **مدل‌های سفارشی** — با `/model add NAME` هر مدلی رو اضافه کن |
-| 🔌 | **۲۴ ارائه‌دهنده** — ابری + لوکال + Gateway |
+| 🎨 | **Premium terminal UI** — gradient logo, model & mode chips, live bottom toolbar |
+| 🌐 | **Full Web UI** — Apple-style browser interface at `http://localhost:8080` |
+| 🌊 | **Streaming responses** — live Markdown rendering in both interfaces |
+| 🛠️ | **Powerful Agent Mode** — 10 built-in tools with full filesystem and terminal access |
+| 💾 | **Conversation management** — auto save/load + `last.json` for resume |
+| 🔄 | **Custom models** — add any model with `/model add NAME` |
+| 🔌 | **24 providers** — cloud + local + gateway |
 | 🪟 | **Cross-platform** — Bash (Linux) + PowerShell (Windows) |
 | ✨ | **Apple Design** — springs, velocity handoff, reduced-motion, translucent materials |
-| 🎯 | **Auto-port** — اگه 8080 اشغال بود، خودکار 8081, 8082… رو امتحان می‌کنه |
-| 📐 | **DESIGN.md خودکار** — principles از ریپو fetch و به agent تزریق می‌شه |
-| 🔐 | **کلید امن** — ورودی مخفی، `chmod 600`، پشتیبانی از چند provider همزمان |
-| 🖥️ | **Clear بعد از نصب** — فقط لوگو + چت، تمیز و پریمیوم |
+| 🎯 | **Auto-port** — if 8080 is busy, automatically tries 8081, 8082… |
+| 📐 | **Automatic DESIGN.md** — principles fetched from the repo and injected into the agent |
+| 🔐 | **Secure keys** — hidden input, `chmod 600`, support for multiple providers simultaneously |
+| 🖥️ | **Clean after install** — just the logo + chat, clean and premium |
 
 ---
 
-## ⚡ شروع سریع
+## ⚡ Quick Start
 
 ### 🐧 Linux
 
@@ -63,96 +63,96 @@ irm https://raw.githubusercontent.com/AyhanMansur/AyhanX-Agent/main/ai.ps1 | iex
 
 ```mermaid
 flowchart LR
-    A[🚀 اجرای اسکریپت] --> B[🐍 نصب Python]
-    B --> C[📦 نصب پکیج‌ها]
+    A[🚀 Run script] --> B[🐍 Install Python]
+    B --> C[📦 Install packages]
     C --> D[📐 Fetch DESIGN.md]
-    D --> E[🔑 دریافت API Key]
-    E --> F[🧹 پاک‌سازی صفحه]
-    F --> G[✨ شروع چت]
-    G --> H[💬 پاسخ streaming]
+    D --> E[🔑 Get API Key]
+    E --> F[🧹 Clear screen]
+    F --> G[✨ Start chat]
+    G --> H[💬 Streaming response]
     H --> I[🛠️ Agent Mode]
-    I --> J[💾 ذخیره گفتگو]
+    I --> J[💾 Save conversation]
     G -.->|/web| K[🌐 Web UI]
 ```
 
 <details>
-<summary><b>📋 اسکریپت چه چیزهایی می‌پرسد</b></summary>
+<summary><b>📋 What the script asks</b></summary>
 
 <br/>
 
-1. **کلید API**: از provider انتخابی بگیر. به‌صورت مخفی وارد می‌شه و در `~/.ai_platform/.env` با `chmod 600` ذخیره می‌شه.
-2. **هیچ چیز دیگه‌ای نمی‌پرسد.** مدل پیش‌فرض بر اساس provider انتخاب می‌شه.
-3. **ارائه‌دهنده‌های لوکال** (Ollama، LM Studio و …) **کلید API نمی‌خوان**.
-4. **DESIGN.md** خودکار از ریپو fetch می‌شه و به agent تزریق می‌شه (اگه موجود باشه).
+1. **API key**: from the selected provider. Entered hidden and saved to `~/.ai_platform/.env` with `chmod 600`.
+2. **Nothing else is asked.** The default model is chosen based on the provider.
+3. **Local providers** (Ollama, LM Studio, …) **don't need an API key**.
+4. **DESIGN.md** is auto-fetched from the repo and injected into the agent (if available).
 
 </details>
 
 ---
 
-## 🎮 دستورات
+## 🎮 Commands
 
 ```bash
-./ai.sh                    # چت ترمینال
+./ai.sh                    # terminal chat
 ./ai.sh web                # Web UI → http://localhost:8080
-./ai.sh web 9000           # Web UI روی پورت دلخواه
-./ai.sh ask "prompt"       # یک سؤال، یک جواب
-./ai.sh health             # تست اتصال API
-./ai.sh switch <provider>  # سوییچ سریع و خروج
-./ai.sh config             # نمایش فایل‌های پیکربندی
-./ai.sh version            # نمایش نسخه
+./ai.sh web 9000           # Web UI on custom port
+./ai.sh ask "prompt"       # one question, one answer
+./ai.sh health             # test API connection
+./ai.sh switch <provider>  # quick switch and exit
+./ai.sh config             # show config files
+./ai.sh version            # show version
 ./ai.sh --provider NAME    # force provider
 ```
 
 ### 🪟 Windows
 
 ```powershell
-.\ai.ps1                    # چت
+.\ai.ps1                    # chat
 .\ai.ps1 -Provider ollama   # force provider
-.\ai.ps1 ask "prompt"       # یک سؤال
-.\ai.ps1 health             # تست اتصال
+.\ai.ps1 ask "prompt"       # one question
+.\ai.ps1 health             # test connection
 ```
 
-### داخل چت
+### Inside chat
 
-تمام قابلیت‌ها از طریق دستورات اسلش با autocomplete کامل:
+All features via slash commands with full autocomplete:
 
-| دستور | کار |
+| Command | Action |
 |:-:|---|
-| `/help` | لیست همه‌ی دستورات |
-| `/new` | شروع گفتگوی جدید |
-| `/clear` | پاک کردن صفحه |
-| `/model` | نمایش لیست مدل‌ها |
-| `/model NAME` | سوییچ به مدل |
-| `/model refresh` | fetch زنده از سرور (لوکال) |
-| `/model add NAME` | افزودن مدل سفارشی |
-| `/provider` | لیست provider ها |
-| `/provider NAME` | سوییچ provider |
-| `/provider add NAME` | افزودن provider (prompt برای URL/key/model) |
-| `/provider remove NAME` | حذف provider |
-| `/system` | نمایش system prompt |
-| `/system TEXT` | تنظیم system prompt |
-| `/agent` | toggle Agent Mode |
-| `/save [NAME]` | ذخیره گفتگو |
-| `/load NAME` | بارگذاری گفتگو |
-| `/chats` | لیست گفتگوها |
-| `/history` | نمایش گفتگوی فعلی |
-| `/info` | خلاصه پیکربندی |
-| `/exit` | خروج |
+| `/help` | List all commands |
+| `/new` | Start a new conversation |
+| `/clear` | Clear the screen |
+| `/model` | Show model list |
+| `/model NAME` | Switch to a model |
+| `/model refresh` | Live fetch from server (local) |
+| `/model add NAME` | Add a custom model |
+| `/provider` | List providers |
+| `/provider NAME` | Switch provider |
+| `/provider add NAME` | Add provider (prompt for URL/key/model) |
+| `/provider remove NAME` | Remove provider |
+| `/system` | Show system prompt |
+| `/system TEXT` | Set system prompt |
+| `/agent` | Toggle Agent Mode |
+| `/save [NAME]` | Save conversation |
+| `/load NAME` | Load conversation |
+| `/chats` | List conversations |
+| `/history` | Show current conversation |
+| `/info` | Configuration summary |
+| `/exit` | Exit |
 
 <details>
-<summary><b>⌨️ کلیدهای میانبر</b></summary>
+<summary><b>⌨️ Keyboard shortcuts</b></summary>
 
 <br/>
 
-| کلید | عملکرد |
+| Key | Function |
 |---|---|
-| `Enter` | ارسال پیام |
-| `Esc + Enter` | خط جدید |
-| `Ctrl + J` | خط جدید |
-| `↑` / `↓` | تاریخچه ورودی |
-| `Tab` | تکمیل خودکار دستور |
-| `Ctrl + C` | لغو پاسخ فعلی |
-| `Ctrl + D` | خروج |
+| `Enter` | Send message |
+| `Esc + Enter` | New line |
+| `Ctrl + J` | New line |
+| `↑` / `↓` | Input history |
+| `Tab` | Command autocomplete |
+| `Ctrl + C` | Cancel current response |
+| `Ctrl + D` | Exit |
 
 </details>
 
@@ -160,15 +160,15 @@ flowchart LR
 
 ## 🌐 Web UI
 
-`./ai.sh web` یک رابط مرورگری کامل باز می‌کنه:
+`./ai.sh web` opens a full browser interface:
 
 - 🎨 **Apple-style design** — spring animations, translucent materials, reduced-motion fallbacks
-- 📱 **Collapsible sidebar** — دکمه `◀` با localStorage persistence
-- 🌊 **Streaming** با markdown زنده
-- 🛠️ **Agent mode** با نمایش tool cards
-- 🔄 **Switch provider** بدون restart از modal
-- 📋 **Model picker** با لیست مدل‌های provider فعلی
-- 🎯 **Auto-port** — اگه 8080 busy بود، خودکار 8081+
+- 📱 **Collapsible sidebar** — `◀` button with localStorage persistence
+- 🌊 **Streaming** with live markdown
+- 🛠️ **Agent mode** with tool card display
+- 🔄 **Switch provider** without restart via modal
+- 📋 **Model picker** with the current provider's model list
+- 🎯 **Auto-port** — if 8080 is busy, automatically 8081+
 - 🌙 **Prefers-* support** — reduced-motion, reduced-transparency, contrast
 
 ```bash
@@ -178,74 +178,74 @@ flowchart LR
 
 ---
 
-## 🛠️ ابزارهای Agent Mode (۱۰ ابزار)
+## 🛠️ Agent Mode Tools (10 tools)
 
-**Agent Mode** به مدل اجازه می‌ده فراتر از پاسخ متنی رفته و **عملیات واقعی** انجام دهد:
+**Agent Mode** lets the model go beyond text responses and perform **real operations**:
 
-| ابزار | کار | محدودیت |
+| Tool | Action | Limit |
 |---|---|---|
-| `get_current_time` | ساعت UTC | — |
-| `calculate` | محاسبه امن | eval با `__builtins__` خالی |
-| `list_directory` | لیست فایل‌ها | زیر `$HOME` |
-| `read_file` | خوندن فایل | 200 KB |
-| `write_file` | ساخت/overwrite فایل | زیر `$HOME` |
-| `edit_file` | ویرایش بخشی از فایل | unique string |
-| `make_dir` | ساخت پوشه | recursive |
-| `delete_file` | حذف فایل | فقط فایل، نه پوشه |
-| `run_shell` | اجرای دستور شل | timeout 30s، دستورات مخرب بلاک |
-| `run_python` | اجرای پایتون inline | timeout 60s |
+| `get_current_time` | UTC time | — |
+| `calculate` | Safe calculation | eval with empty `__builtins__` |
+| `list_directory` | List files | under `$HOME` |
+| `read_file` | Read file | 200 KB |
+| `write_file` | Create/overwrite file | under `$HOME` |
+| `edit_file` | Partially edit file | unique string |
+| `make_dir` | Create directory | recursive |
+| `delete_file` | Delete file | files only, not directories |
+| `run_shell` | Execute shell command | 30s timeout, destructive commands blocked |
+| `run_python` | Execute inline Python | 60s timeout |
 
 <details>
-<summary><b>💡 مثال: ساخت و اجرای اسکریپت</b></summary>
+<summary><b>💡 Example: write and run a script</b></summary>
 
 <br/>
 
 ```
-❯ یه اسکریپت پایتون بنویس که اعداد فیبوناچی رو حساب کنه و اجراش کن
+❯ Write a Python script that calculates Fibonacci numbers and run it
 
 ⏺ ⚙ write_file({"path":"fib.py","content":"..."})
    └ {"ok":true,"message":"wrote 234 bytes to /home/user/fib.py"}
   ⚙ run_shell({"command":"python3 fib.py"})
    └ 0 1 1 2 3 5 8 13 21 34...
 
-اسکریپت رو نوشتم و اجرا کردم. خروجی: 0 1 1 2 3 5 8 13 21 34
+I wrote and ran the script. Output: 0 1 1 2 3 5 8 13 21 34
 ```
 
 </details>
 
 ---
 
-## 🔌 ارائه‌دهنده‌های پشتیبانی‌شده (۲۴ عدد)
+## 🔌 Supported Providers (24)
 
-AyhanX-Agent بر پایه‌ی **OpenAI-compatible API** ساخته شده، پس با هر سرویسی که از این فرمت پشتیبانی کنه کار می‌کنه.
+AyhanX-Agent is built on the **OpenAI-compatible API**, so it works with any service that supports this format.
 
-### ☁️ ابری
+### ☁️ Cloud
 
-| ارائه‌دهنده | Endpoint | کلید |
+| Provider | Endpoint | Key |
 |---|---|---|
 | **DeepSeek** | `https://api.deepseek.com` | `sk-…` |
 | **OpenRouter** | `https://openrouter.ai/api/v1` | `sk-or-…` |
 | **Groq** | `https://api.groq.com/openai/v1` | `gsk_…` |
 | **Google AI Studio** | `https://generativelanguage.googleapis.com/v1beta/openai` | `AIza…` / `AQ.…` |
-| **Mistral** | `https://api.mistral.ai/v1` | (هر) |
-| **Together AI** | `https://api.together.ai/v1` | (هر) |
+| **Mistral** | `https://api.mistral.ai/v1` | (any) |
+| **Together AI** | `https://api.together.ai/v1` | (any) |
 | **Fireworks AI** | `https://api.fireworks.ai/inference/v1` | `fw_…` |
-| **DeepInfra** | `https://api.deepinfra.com/v1/openai` | (هر) |
+| **DeepInfra** | `https://api.deepinfra.com/v1/openai` | (any) |
 | **Perplexity** | `https://api.perplexity.ai/v1` | `pplx-…` |
 | **xAI (Grok)** | `https://api.x.ai/v1` | `xai-…` |
 | **Cerebras** | `https://api.cerebras.ai/v1` | `csk-…` |
-| **Abacus AI** | `https://routellm.abacus.ai/v1` | (هر) |
-| **Novita AI** | `https://api.novita.ai/openai/v1` | (هر) |
-| **SiliconCloud** | `https://api.siliconflow.cn/v1` | (هر) |
-| **ByteDance Ark** | `https://ark.cn-beijing.volces.com/api/v3` | (هر) |
-| **Aliyun DashScope** | `https://dashscope.aliyuncs.com/compatible-mode/v1` | (هر) |
-| **MiniMax** | `https://api.minimax.io/v1` | (هر) |
-| **EdenAI** | `https://api.edenai.run/v3` | (هر) |
+| **Abacus AI** | `https://routellm.abacus.ai/v1` | (any) |
+| **Novita AI** | `https://api.novita.ai/openai/v1` | (any) |
+| **SiliconCloud** | `https://api.siliconflow.cn/v1` | (any) |
+| **ByteDance Ark** | `https://ark.cn-beijing.volces.com/api/v3` | (any) |
+| **Aliyun DashScope** | `https://dashscope.aliyuncs.com/compatible-mode/v1` | (any) |
+| **MiniMax** | `https://api.minimax.io/v1` | (any) |
+| **EdenAI** | `https://api.edenai.run/v3` | (any) |
 | **NVIDIA NIM** | `https://integrate.api.nvidia.com/v1` | `nvapi-…` |
 
-### 🏠 لوکال (بدون کلید)
+### 🏠 Local (no key)
 
-| ارائه‌دهنده | Endpoint |
+| Provider | Endpoint |
 |---|---|
 | **Ollama** | `http://localhost:11434/v1` |
 | **LM Studio** | `http://localhost:1234/v1` |
@@ -254,20 +254,20 @@ AyhanX-Agent بر پایه‌ی **OpenAI-compatible API** ساخته شده، پ
 | **LocalAI** | `http://localhost:8080/v1` |
 | **Ollama Cloud** | `https://ollama.com/v1` |
 
-### 🎯 تشخیص خودکار
+### 🎯 Auto-detection
 
 ```bash
-./ai.sh --provider auto    # پروب پورت‌های لوکال
+./ai.sh --provider auto    # probe local ports
 ```
 
-یا از پیشوند کلید (`sk-or-` → OpenRouter، `nvapi-` → NVIDIA، `xai-` → Grok، …).
+Or from the key prefix (`sk-or-` → OpenRouter, `nvapi-` → NVIDIA, `xai-` → Grok, …).
 
 <details>
-<summary><b>🔧 نحوه سوییچ سریع بین provider ها</b></summary>
+<summary><b>🔧 How to quickly switch between providers</b></summary>
 
 <br/>
 
-**از داخل چت:**
+**From inside chat:**
 
 ```
 ❯ /provider
@@ -281,7 +281,7 @@ AyhanX-Agent بر پایه‌ی **OpenAI-compatible API** ساخته شده، پ
 ❯ hello
 ```
 
-**از CLI:**
+**From CLI:**
 
 ```bash
 ./ai.sh switch mistral
@@ -290,9 +290,9 @@ AyhanX-Agent بر پایه‌ی **OpenAI-compatible API** ساخته شده، پ
 ./ai.sh switch together
 ```
 
-**از post-chat menu:** `p` بزن و انتخاب کن.
+**From the post-chat menu:** press `p` and choose.
 
-**اضافه کردن provider جدید:**
+**Adding a new provider:**
 
 ```
 ❯ /provider add my-custom
@@ -308,102 +308,102 @@ AyhanX-Agent بر پایه‌ی **OpenAI-compatible API** ساخته شده، پ
 
 ## 🍎 Apple Design Principles
 
-این پروژه از **Apple's Fluid Interfaces** (WWDC 2018) الهام گرفته و اصول آن را در وب پیاده‌سازی می‌کند. جزئیات کامل در [DESIGN.md](./DESIGN.md) در ریشه ریپو موجود است.
+This project is inspired by **Apple's Fluid Interfaces** (WWDC 2018) and implements its principles on the web. Full details are available in [DESIGN.md](./DESIGN.md) at the repo root.
 
-**اصول کلیدی اعمال‌شده:**
+**Key principles applied:**
 
-| اصل | پیاده‌سازی |
+| Principle | Implementation |
 |---|---|
 | **Response** | Feedback on `:active`, not `click` |
-| **Interruptibility** | Spring-based animations از مقدار فعلی شروع می‌شن |
-| **Velocity Handoff** | Drag-to-close با spring که finger velocity رو حفظ می‌کنه |
-| **Momentum Projection** | `project(v, 0.998)` برای flick در sidebar |
-| **Rubber-banding** | Resist progressively در edges، نه hard-stop |
-| **Translucent Materials** | `backdrop-filter: blur(24px) saturate(180%)` روی header/composer |
-| **Spatial Consistency** | Modals از center scale می‌شن، نه از trigger |
+| **Interruptibility** | Spring-based animations start from the current value |
+| **Velocity Handoff** | Drag-to-close with a spring that preserves finger velocity |
+| **Momentum Projection** | `project(v, 0.998)` for sidebar flick |
+| **Rubber-banding** | Progressive resistance at edges, not a hard stop |
+| **Translucent Materials** | `backdrop-filter: blur(24px) saturate(180%)` on header/composer |
+| **Spatial Consistency** | Modals scale from center, not from trigger |
 | **Reduced Motion** | `@media (prefers-reduced-motion: reduce)` → cross-fade only |
 | **Reduced Transparency** | `@media (prefers-reduced-transparency: reduce)` → solid backgrounds |
 | **Typography** | `font-optical-sizing: auto`, negative tracking on display |
 
-**DESIGN.md خودکار:** اسکریپت `DESIGN.md` رو از ریپو fetch می‌کنه و توی `~/.ai_platform/DESIGN.md` cache می‌کنه. AI Agent هم principles رو در system prompt خودش داره — وقتی می‌خوای UI بسازی، خودش اصول رو اعمال می‌کنه.
+**Automatic DESIGN.md:** The script fetches `DESIGN.md` from the repo and caches it in `~/.ai_platform/DESIGN.md`. The AI Agent also carries the principles in its system prompt — when you ask it to build UI, it applies the principles itself.
 
 ---
 
-## 🔧 پیش‌نیازها
+## 🔧 Prerequisites
 
 ### 🐧 Linux
-- Ubuntu، Debian یا هر توزیع با `apt`، `dnf`، `yum`، `apk` یا `pacman`
-- `bash` (4.0+)، `curl`
-- **Python 3.10–3.13** (خودکار از طریق `uv` نصب می‌شه)
+- Ubuntu, Debian, or any distro with `apt`, `dnf`, `yum`, `apk`, or `pacman`
+- `bash` (4.0+), `curl`
+- **Python 3.10–3.13** (auto-installed via `uv`)
 
 ### 🪟 Windows
-- Windows 10+ با PowerShell 5.1+
-- **Python 3.10–3.13** (اسکریپت خودکار نصب می‌کنه)
+- Windows 10+ with PowerShell 5.1+
+- **Python 3.10–3.13** (the script auto-installs it)
 
-### 🔑 کلید API
-- از هر provider انتخابی — **یا هیچ کلیدی برای لوکال‌ها**
-
----
-
-## 🔐 امنیت
-
-امنیت در سه لایه: **کلید**، **فایل‌سیستم**، و **اجرای دستورات**.
-
-- 💾 **ذخیره امن کلید**: `~/.ai_platform/providers.json` با `chmod 600`، ورودی مخفی
-- 🛡️ **فایل‌سیستم ایزوله**: همه‌ی مسیرها به `$HOME` (Linux) یا `%USERPROFILE%` (Windows) محدودن (path traversal بلاک)
-- 🧮 **محاسبه امن**: `calculate` از `eval` با `__builtins__` خالی
-- 🚫 **شل بلاک‌شده**: دستورات مخرب مثل `rm -rf /`، `mkfs`، `dd if=/dev/zero` رد می‌شن
-- ⏱️ **timeout**: شل ۳۰ ثانیه، پایتون ۶۰ ثانیه
-- 🏠 **لوکال = خصوصی**: مدل‌های لوکال به اینترنت وصل نمی‌شن
-- ⚠️ **`.env` و `providers.json`** رو هرگز commit نکن
+### 🔑 API Key
+- From any chosen provider — **or no key at all for local models**
 
 ---
 
-## ⚠️ محدودیت‌ها
+## 🔐 Security
 
-- ✅ **Linux** تست شده — ✅ **Windows 10/11** (PowerShell 5.1+)
-- ⚠️ **macOS** پشتیبانی رسمی نداره (ولی اسکریپت Bash باید کار کنه)
-- **DeepSeek API** رایگان نیست — برای `HTTP 402` باید شارژ کنی
-- **OpenRouter**، **Groq**، **NVIDIA NIM** مدل رایگان دارن — بدون شارژ کار می‌کنن
-- **Tool calling** روی همه‌ی مدل‌های لوکال کار نمی‌کنه — مدل باید پشتیبانی کنه (`qwen2.5`، `llama3.3`، `deepseek-r1`)
-- بعضی provider ها (Perplexity) tool calling کامل ندارن
-- مدل‌های بزرگ (70B) روی NVIDIA NIM cold-start طولانی دارن
+Security in three layers: **keys**, **filesystem**, and **command execution**.
+
+- 💾 **Secure key storage**: `~/.ai_platform/providers.json` with `chmod 600`, hidden input
+- 🛡️ **Isolated filesystem**: all paths are restricted to `$HOME` (Linux) or `%USERPROFILE%` (Windows) (path traversal blocked)
+- 🧮 **Safe calculation**: `calculate` uses `eval` with empty `__builtins__`
+- 🚫 **Blocked shell**: destructive commands like `rm -rf /`, `mkfs`, `dd if=/dev/zero` are rejected
+- ⏱️ **timeout**: 30 seconds for shell, 60 seconds for Python
+- 🏠 **Local = private**: local models never connect to the internet
+- ⚠️ **Never commit `.env` or `providers.json`**
 
 ---
 
-## 📁 ساختار فایل‌ها
+## ⚠️ Limitations
 
-همه‌چیز داخل `~/.ai_platform/` (روی Windows: `%USERPROFILE%\.ai_platform\`):
+- ✅ **Linux** tested — ✅ **Windows 10/11** (PowerShell 5.1+)
+- ⚠️ **macOS** is not officially supported (but the Bash script should work)
+- **DeepSeek API** isn't free — you must top up for `HTTP 402`
+- **OpenRouter**, **Groq**, **NVIDIA NIM** have free models — they work without topping up
+- **Tool calling** doesn't work on all local models — the model must support it (`qwen2.5`, `llama3.3`, `deepseek-r1`)
+- Some providers (Perplexity) don't have full tool calling
+- Large models (70B) have a long cold-start on NVIDIA NIM
+
+---
+
+## 📁 File Structure
+
+Everything inside `~/.ai_platform/` (on Windows: `%USERPROFILE%\.ai_platform\`):
 
 ```
 ~/.ai_platform/
-├── .env              # کلید API پیش‌فرض (chmod 600)
-├── config.json       # مدل، system prompt، حالت agent
-├── providers.json    # همه‌ی provider ها با کلیدها (chmod 600)
-├── provider          # provider فعال
+├── .env              # default API key (chmod 600)
+├── config.json       # model, system prompt, agent mode
+├── providers.json    # all providers with keys (chmod 600)
+├── provider          # active provider
 ├── DESIGN.md         # Apple design principles (auto-fetched)
-├── history.txt       # تاریخچه ↑↓
-├── install.log       # لاگ نصب
+├── history.txt       # ↑↓ history
+├── install.log       # install log
 ├── runner/
 │   ├── __init__.py
-│   ├── tools.py      # پیاده‌سازی ۱۰ ابزار
-│   ├── tui.py        # رابط ترمینالی (prompt_toolkit + Rich)
-│   └── server.py     # وب UI (FastAPI + HTML)
+│   ├── tools.py      # implementation of 10 tools
+│   ├── tui.py        # terminal UI (prompt_toolkit + Rich)
+│   └── server.py     # web UI (FastAPI + HTML)
 ├── chats/
-│   ├── last.json     # آخرین گفتگو (resume)
-│   └── *.json        # گفتگوهای ذخیره‌شده
-└── .venv/            # محیط مجازی Python
+│   ├── last.json     # last conversation (resume)
+│   └── *.json        # saved conversations
+└── .venv/            # Python virtual environment
 ```
 
 ---
 
-## 🩺 بررسی اتصال
+## 🩺 Connection Check
 
 ```bash
 ./ai.sh health
 ```
 
-خروجی موفق (ابر):
+Successful output (cloud):
 
 ```
   ▍Connection check
@@ -415,7 +415,7 @@ AyhanX-Agent بر پایه‌ی **OpenAI-compatible API** ساخته شده، پ
   ✔ connected
 ```
 
-خروجی موفق (لوکال):
+Successful output (local):
 
 ```
   ▍Connection check
@@ -428,23 +428,23 @@ AyhanX-Agent بر پایه‌ی **OpenAI-compatible API** ساخته شده، پ
   ✔ connected
 ```
 
-| کد | معنی | راه‌حل |
+| Code | Meaning | Solution |
 |:-:|---|---|
-| `200` | ✅ همه چیز اوکیه | آماده‌ی چت |
-| `401` | کلید نامعتبر | از سایت provider کلید جدید بگیر |
-| `402` | حساب شارژ نداره | top_up کن |
-| `404` | مدل پیدا نشد | `/model` یا `/model refresh` |
-| `429` | Rate limit | چند لحظه صبر کن |
-| `ConnectionError` | سرور لوکال بالا نیست | Ollama/LM Studio رو استارت کن |
-| DNS error | اینترنت/DNS خراب | `echo "nameserver 1.1.1.1" > /etc/resolv.conf` |
+| `200` | ✅ Everything's fine | Ready to chat |
+| `401` | Invalid key | Get a new key from the provider's site |
+| `402` | Account has no credit | top up |
+| `404` | Model not found | `/model` or `/model refresh` |
+| `429` | Rate limit | Wait a moment |
+| `ConnectionError` | Local server isn't running | Start Ollama/LM Studio |
+| DNS error | Internet/DNS broken | `echo "nameserver 1.1.1.1" > /etc/resolv.conf` |
 
 ---
 
-## 🔗 لینک‌های مفید
+## 🔗 Useful Links
 
-| منبع | آدرس |
+| Resource | Address |
 |---|---|
-| **مخزن این پروژه** | [AyhanMansur/AyhanX-Agent](https://github.com/AyhanMansur/AyhanX-Agent) |
+| **This project's repo** | [AyhanMansur/AyhanX-Agent](https://github.com/AyhanMansur/AyhanX-Agent) |
 | **DESIGN.md** | [DESIGN.md](./DESIGN.md) |
 | **DeepSeek** | [platform.deepseek.com](https://platform.deepseek.com) |
 | **OpenRouter** | [openrouter.ai](https://openrouter.ai) |
@@ -461,7 +461,7 @@ AyhanX-Agent بر پایه‌ی **OpenAI-compatible API** ساخته شده، پ
 | **Novita AI** | [novita.ai](https://novita.ai) |
 | **SiliconCloud** | [siliconflow.cn](https://siliconflow.cn) |
 | **ByteDance Ark** | [console.volcengine.com/ark](https://console.volcengine.com/ark) |
-| **Aliyun DashScope** | [dashscope.aliyun.com](https://dashscope.aliyun.com) |
+| **Aliyun DashScope** | [dashscope.aliyuncs.com](https://dashscope.aliyuncs.com) |
 | **MiniMax** | [platform.minimax.io](https://platform.minimax.io) |
 | **EdenAI** | [edenai.co](https://www.edenai.co) |
 | **NVIDIA NIM** | [build.nvidia.com](https://build.nvidia.com) |
@@ -473,27 +473,27 @@ AyhanX-Agent بر پایه‌ی **OpenAI-compatible API** ساخته شده، پ
 
 ---
 
-## 🤝 مشارکت!
+## 🤝 Contributing!
 
-این پروژه متن‌بازه و هر نوع کمک — از گزارش باگ تا افزودن provider جدید — ارزشمنده.
+This project is open source and every kind of help — from bug reports to adding a new provider — is valuable.
 
-- 🐛 یک **Issue** باز کن
-- 🔀 یک **Pull Request** بفرست
-- ⭐ یک **Star** بده تا دیگران هم پیدا کنن
+- 🐛 Open an **Issue**
+- 🔀 Send a **Pull Request**
+- ⭐ Give a **Star** so others can find it too
 
 <details>
-<summary><b>🛣️ نقشه‌ی راه</b></summary>
+<summary><b>🛣️ Roadmap</b></summary>
 
 <br/>
 
-**انجام‌شده ✅**
+**Done ✅**
 
-- [x] چت ترمینالی با streaming
-- [x] Agent Mode با ۱۰ ابزار (فایل + شل + پایتون)
-- [x] ذخیره/بارگذاری گفتگو
-- [x] مدل‌های سفارشی
-- [x] Resume گفتگوی قبلی
-- [x] Bottom toolbar زنده
+- [x] Terminal chat with streaming
+- [x] Agent Mode with 10 tools (file + shell + Python)
+- [x] Save/load conversations
+- [x] Custom models
+- [x] Resume previous conversation
+- [x] Live bottom toolbar
 - [x] OpenRouter support
 - [x] Groq support
 - [x] Google AI Studio support
@@ -505,35 +505,35 @@ AyhanX-Agent بر پایه‌ی **OpenAI-compatible API** ساخته شده، پ
 - [x] Ollama Cloud support
 - [x] Auto-detect local server (`--provider auto`)
 - [x] Windows PowerShell client (`ai.ps1`)
-- [x] **Web UI** با طراحی Apple-style
-- [x] **Auto-port** در Web UI
-- [x] **Collapsible sidebar** با localStorage
-- [x] **Apple Design principles** (springs، velocity، reduced-motion)
-- [x] **DESIGN.md** خودکار از ریپو
-- [x] **Switch provider** از CLI، TUI، و Web UI
-- [x] **Multi-provider** در `providers.json`
+- [x] **Web UI** with Apple-style design
+- [x] **Auto-port** in Web UI
+- [x] **Collapsible sidebar** with localStorage
+- [x] **Apple Design principles** (springs, velocity, reduced-motion)
+- [x] **Automatic DESIGN.md** from the repo
+- [x] **Switch provider** from CLI, TUI, and Web UI
+- [x] **Multi-provider** in `providers.json`
 
-**در حال کار 🚧**
+**In progress 🚧**
 
-- [ ] تم‌های رنگی متعدد (light/dark/auto)
-- [ ] Export به Markdown
+- [ ] Multiple color themes (light/dark/auto)
+- [ ] Export to Markdown
 - [ ] macOS native support
-- [ ] حالت `--json` برای اسکریپت‌نویسی
-- [ ] پلاگین برای tool های سفارشی کاربر
-- [ ] RAG (پیوست فایل)
+- [ ] `--json` mode for scripting
+- [ ] Plugin support for custom user tools
+- [ ] RAG (file attachment)
 
 </details>
 
 ---
 
-## 📜 مجوز
+## 📜 License
 
-این پروژه تحت مجوز **MIT** منتشر شده است: آزاد برای استفاده، تغییر و توزیع.
+This project is released under the **MIT** license: free to use, modify, and distribute.
 
 ---
 
 <div align="center">
 
 <p>
-  <b>ساخته‌شده با ❤️ توسط Ayhan Mansur</b>
+  <b>Made with ❤️ by Ayhan Mansur</b>
 </p>
