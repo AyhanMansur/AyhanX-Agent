@@ -3,11 +3,10 @@
 #   AyhanX-Agent · universal terminal + web client for LLMs
 #   Repository:  https://github.com/AyhanMansur/AyhanX-Agent
 #   Version:     5.0.0
-#   24 providers: 9router · deepseek · openrouter · groq · google · mistral
-#                 · together · fireworks · deepinfra · perplexity · xai
-#                 · cerebras · abacus · novita · siliconcloud · bytedance
-#                 · aliyun · minimax · edenai · ollama-cloud · ollama
-#                 · lmstudio · vllm · llamacpp · localai
+#   23 providers: deepseek · openrouter · groq · google · mistral · together
+#                 fireworks · deepinfra · perplexity · xai · cerebras · abacus
+#                 novita · siliconcloud · bytedance · aliyun · minimax · edenai
+#                 ollama-cloud · ollama · lmstudio · vllm · llamacpp · localai
 # ============================================================================
 set -euo pipefail
 
@@ -73,7 +72,6 @@ provider_of_key() {
 
 provider_url() {
   case "$1" in
-    9router)      echo "${9ROUTER_URL:-https://api.9router.dev/v1}" ;;
     openrouter)   echo "https://openrouter.ai/api/v1" ;;
     groq)         echo "https://api.groq.com/openai/v1" ;;
     google)       echo "https://generativelanguage.googleapis.com/v1beta/openai" ;;
@@ -103,7 +101,6 @@ provider_url() {
 
 provider_default_model() {
   case "$1" in
-    9router)      echo "gpt-4o" ;;
     openrouter)   echo "deepseek/deepseek-chat" ;;
     groq)         echo "llama-3.3-70b-versatile" ;;
     google)       echo "gemini-2.5-flash" ;;
@@ -130,7 +127,6 @@ provider_default_model() {
 
 provider_label() {
   case "$1" in
-    9router)      echo "9Router" ;;
     openrouter)   echo "OpenRouter" ;;
     groq)         echo "Groq" ;;
     google)       echo "Google AI Studio" ;;
@@ -362,7 +358,6 @@ ensure_key() {
     provider="$AYHANX_PROVIDER"
   elif [[ -n "${DEEPSEEK_BASE_URL:-}" ]]; then
     case "$DEEPSEEK_BASE_URL" in
-      *9router*|*9router.dev*) provider="9router" ;;
       *openrouter*)  provider="openrouter" ;;
       *groq*)        provider="groq" ;;
       *generativelanguage*) provider="google" ;;
@@ -693,7 +688,6 @@ PROVIDER = os.environ.get("AYHANX_PROVIDER", "deepseek")
 LOCAL_PROVIDERS = {"ollama", "lmstudio", "vllm", "llamacpp", "localai", "ollama-cloud"}
 
 PROVIDER_DEFAULTS = {
-    "9router":    {"url": "https://api.9router.dev/v1", "model": "gpt-4o"},
     "deepseek":   {"url": "https://api.deepseek.com", "model": "deepseek-chat"},
     "openrouter": {"url": "https://openrouter.ai/api/v1", "model": "deepseek/deepseek-chat"},
     "groq":       {"url": "https://api.groq.com/openai/v1", "model": "llama-3.3-70b-versatile"},
@@ -721,7 +715,6 @@ PROVIDER_DEFAULTS = {
 }
 
 PROVIDER_MODELS = {
-    "9router": ["gpt-4o", "gpt-4o-mini", "claude-3-5-sonnet", "llama-3.3-70b-instruct"],
     "deepseek": ["deepseek-chat", "deepseek-reasoner"],
     "openrouter": ["deepseek/deepseek-chat", "deepseek/deepseek-chat-v3-0324:free",
                    "deepseek/deepseek-r1:free", "meta-llama/llama-3.3-70b-instruct:free",
@@ -753,7 +746,6 @@ PROVIDER_MODELS = {
 }
 
 LABELS = {
-    "9router": "9Router",
     "deepseek": "DeepSeek", "openrouter": "OpenRouter", "groq": "Groq",
     "google": "Google AI Studio", "mistral": "Mistral", "together": "Together AI",
     "fireworks": "Fireworks AI", "deepinfra": "DeepInfra", "perplexity": "Perplexity",
@@ -767,28 +759,6 @@ LABELS = {
 
 def provider_label(name=None): return LABELS.get(name or PROVIDER, (name or PROVIDER))
 def is_local(name=None): return (name or PROVIDER) in LOCAL_PROVIDERS
-
-def detect_model(text):
-    """auto model detector — pick a model from the current provider by task."""
-    t = text.lower()
-    code = any(w in t for w in ("python", "code", "function", "class", "bug",
-                                "script", "api", "server", "run ", "debug"))
-    longctx = len(text) > 3000 or any(w in t for w in ("summarize", "long", "document", "paper"))
-    cheap = any(w in t for w in ("fast", "quick", "cheap", "short", "simple", "greeting", "hi", "hello"))
-    if code:
-        pref = {"9router": "claude-3-5-sonnet", "deepseek": "deepseek-reasoner",
-                "openrouter": "deepseek/deepseek-r1:free", "groq": "llama-3.3-70b-versatile",
-                "cerebras": "llama3.1-70b", "together": "deepseek-ai/DeepSeek-R1",
-                "fireworks": "accounts/fireworks/models/llama-v3p1-70b-instruct"}
-        return pref.get(PROVIDER)
-    if longctx:
-        pref = {"google": "gemini-2.5-pro", "openrouter": "qwen/qwen-2.5-72b-instruct:free",
-                "mistral": "mistral-large-latest", "deepinfra": "Qwen/Qwen2.5-72B-Instruct"}
-        if PROVIDER in pref: return pref[PROVIDER]
-    if cheap:
-        pref = {"groq": "llama-3.1-8b-instant", "cerebras": "llama3.1-8b", "google": "gemini-flash-lite-latest"}
-        if PROVIDER in pref: return pref[PROVIDER]
-    return None  # fall back to provider default
 
 def load_providers():
     if PROVIDERS_FILE.exists():
@@ -1001,7 +971,6 @@ def tool_card(n, a, r):
 def help_panel():
     rows = [("/new","new"),("/clear","clear"),("/model [name]","models"),
             ("/model refresh","refresh local"),("/model add <n>","add model"),
-            ("/auto [text]","auto-detect model"),
             ("/provider [name]","list/switch provider"),("/provider add <n>","add provider"),
             ("/provider remove <n>","remove provider"),("/system [text]","set system prompt"),
             ("/agent","toggle agent (full terminal access)"),
@@ -1145,7 +1114,7 @@ def run_agent(client, conv, cfg):
             msgs.append({"role": "tool", "tool_call_id": tc.get("id", ""), "content": r})
     console.print(error_panel("stopped after 12 steps")); return ""
 
-COMMANDS = ["/help","/new","/clear","/model","/auto","/provider","/system","/agent","/save","/load","/chats","/history","/info","/exit"]
+COMMANDS = ["/help","/new","/clear","/model","/provider","/system","/agent","/save","/load","/chats","/history","/info","/exit"]
 
 def main():
     global IS_LOCAL, MODELS, PROVIDER_LABEL
@@ -1213,14 +1182,6 @@ def main():
                 else:
                     notice(f"unknown provider: {args[0]}", RED)
                     console.print("  [dim]available: " + ", ".join(providers) + "[/]")
-            elif cmd == "/auto":
-                m = detect_model(text)
-                if m:
-                    cfg.model = m; cfg.save(); os.environ["DEEPSEEK_MODEL"] = m
-                    notice(f"auto → {m}")
-                else:
-                    notice(f"auto → {cfg.model} (default)", MUTED)
-                continue
             elif cmd == "/model":
                 if args and args[0].lower() == "refresh":
                     if not IS_LOCAL: notice("refresh only for local", RED); continue
@@ -1228,12 +1189,6 @@ def main():
                         ids = refresh_local_models(cfg)
                     notice(f"refreshed · {len(ids)} models" if ids else "no models", MINT if ids else RED); continue
                 models = all_models(cfg)
-                if args and args[0].lower() == "auto":
-                    m = detect_model(" ".join(args[1:]))
-                    if m:
-                        cfg.model = m; cfg.save(); os.environ["DEEPSEEK_MODEL"] = m
-                        notice(f"auto → {m}"); continue
-                    notice("no heuristic match — keeping current model", MUTED); continue
                 if not args:
                     if not models: notice("no models — try /model refresh", MUTED); continue
                     chips = Text.assemble(*[(" " + m + " " + ("◆" if m == cfg.model else " ") + "  ",
@@ -1322,7 +1277,6 @@ CHATS_DIR.mkdir(parents=True, exist_ok=True)
 
 LOCAL_PROVIDERS = {"ollama", "lmstudio", "vllm", "llamacpp", "localai", "ollama-cloud"}
 LABELS = {
-    "9router": "9Router",
     "deepseek": "DeepSeek", "openrouter": "OpenRouter", "groq": "Groq",
     "google": "Google AI Studio", "mistral": "Mistral", "together": "Together AI",
     "fireworks": "Fireworks AI", "deepinfra": "DeepInfra", "perplexity": "Perplexity",
@@ -1334,7 +1288,6 @@ LABELS = {
     "llamacpp": "llama.cpp", "localai": "LocalAI",
 }
 PROVIDER_MODELS = {
-    "9router": ["gpt-4o", "gpt-4o-mini", "claude-3-5-sonnet", "llama-3.3-70b-instruct"],
     "deepseek": ["deepseek-chat", "deepseek-reasoner"],
     "openrouter": ["deepseek/deepseek-chat", "deepseek/deepseek-chat-v3-0324:free",
                    "deepseek/deepseek-r1:free", "meta-llama/llama-3.3-70b-instruct:free",
