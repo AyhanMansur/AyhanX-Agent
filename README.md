@@ -1,4 +1,3 @@
-
 <div align="center">
 <img width="1856" height="930" alt="AyhanX-Agent" src="https://github.com/user-attachments/assets/fc0c67f3-4952-4ffa-a774-d7c6925ca731">
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=24&pause=1200&color=40E0D0&center=true&vCenter=true&width=680&lines=AyhanX-Agent;Premium+terminal+chat+for+all+LLMs;24+providers+%7C+Apple-style+UI;Streaming+%7C+Agent+Mode+%7C+Web+UI;One+file.+Zero+config." alt="Typing animation"/>
@@ -347,15 +346,33 @@ This project is inspired by **Apple's Fluid Interfaces** (WWDC 2018) and impleme
 
 ## 🔐 Security
 
-Security in three layers: **keys**, **filesystem**, and **command execution**.
+These notes describe `ai.sh`. **`ai.ps1` (Windows) does not have these protections yet.**
 
-- 💾 **Secure key storage**: `~/.ai_platform/providers.json` with `chmod 600`, hidden input
-- 🛡️ **Isolated filesystem**: all paths are restricted to `$HOME` (Linux) or `%USERPROFILE%` (Windows) (path traversal blocked)
-- 🧮 **Safe calculation**: `calculate` uses `eval` with empty `__builtins__`
-- 🚫 **Blocked shell**: destructive commands like `rm -rf /`, `mkfs`, `dd if=/dev/zero` are rejected
-- ⏱️ **timeout**: 30 seconds for shell, 60 seconds for Python
-- 🏠 **Local = private**: local models never connect to the internet
-- ⚠️ **Never commit `.env` or `providers.json`**
+- **Approval:** Agent Mode asks before any file or code tool runs (terminal and web).
+- **Sandbox:** shell and Python run offline in bubblewrap with CPU, memory and file-size limits. Without bubblewrap and `prlimit` they do not run. Process count is not limited.
+- **Workspace:** file tools only reach `~/ayhanx-workspace` (override with `AYHANX_WORKSPACE`).
+- **Web access:** the panel listens on `127.0.0.1`. Any other `HOST` requires `AYHANX_TOKEN` (16+ characters; enter it as the password).
+- **Keys:** stored in `~/.ai_platform/providers.json` (mode 600). Never commit it.
+- **Log:** `~/.ai_platform/security.log` records tool names and decisions, not arguments.
+
+### Settings page (`/security`)
+
+Block or unblock tools, add, test and switch providers, and choose routing: active provider only (default), fallback, or round-robin. The last two send conversations to your other providers. Routing applies to the web panel only.
+
+### OmniRoute
+
+Run OmniRoute yourself (`npm install -g omniroute`, then `omniroute`), use **Fill in OmniRoute** on the Settings page, add its API key, then **Save** and **Use**.
+
+### Custom domain and TLS
+
+Needs Caddy, OpenSSL, DNS pointing at the server, and free ports 80, 443 and 8080.
+
+```bash
+./ai.sh domain example.com                    # automatic certificate
+./ai.sh domain example.com cert.pem key.pem   # your own certificate
+```
+
+The web password is in `~/.ai_platform/web_token`. One domain at a time; wildcard and DNS-01 are not supported.
 
 ---
 
