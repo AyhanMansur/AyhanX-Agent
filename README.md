@@ -352,10 +352,11 @@ These notes describe `ai.sh`. **`ai.ps1` (Windows) does not have these protectio
 - **Sandbox:** shell and Python run offline in bubblewrap with CPU, memory and file-size limits. Without bubblewrap and `prlimit` they do not run. Process count is not limited.
 - **Workspace:** file tools only reach `~/ayhanx-workspace` (override with `AYHANX_WORKSPACE`).
 - **Web access:** the panel listens on `127.0.0.1`. Any other `HOST` requires `AYHANX_TOKEN` (16+ characters; enter it as the password).
+- **LAN:** `./ai.sh web lan` opens the panel to your network with a generated password (`~/.ai_platform/web_token`), over plain HTTP.
 - **Keys:** stored in `~/.ai_platform/providers.json` (mode 600). Never commit it.
 - **Log:** `~/.ai_platform/security.log` records tool names and decisions, not arguments.
 
-### Settings page (`/security`)
+### Dashboard (`/security`)
 
 Block or unblock tools, add, test and switch providers, and choose routing: active provider only (default), fallback, or round-robin. The last two send conversations to your other providers. Routing applies to the web panel only.
 
