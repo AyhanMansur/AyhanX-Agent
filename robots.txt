@@ -1,0 +1,5 @@
+# AyhanX-Agent — robots.txt
+User-agent: *
+Allow: /
+
+Sitemap: https://ayhanmansur.github.io/AyhanX-Agent/sitemap.xml
