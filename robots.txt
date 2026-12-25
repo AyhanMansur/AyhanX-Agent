@@ -2,4 +2,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ayhanmansur.github.io/AyhanX-Agent/sitemap.xml
+Sitemap: https://ayhanx-agent.ayhandevlopper.kdns.fr/sitemap.xml
