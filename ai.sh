@@ -444,7 +444,7 @@ write_tools() {
   mkdir -p "$RUNNER_DIR"
   cat > "$RUNNER_DIR/tools.py" <<'PYEOF'
 """AyhanX-Agent — full-power tools."""
-import json, os, subprocess, tempfile
+import json, os, shutil, subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -456,10 +456,10 @@ TOOL_SPECS = [
         "description": "Evaluate a simple arithmetic expression.",
         "parameters": {"type": "object", "properties": {"expression": {"type": "string"}}, "required": ["expression"]}}},
     {"type": "function", "function": {"name": "list_directory",
-        "description": "List files in a directory under the user's home.",
+        "description": "List files in a directory in the agent workspace.",
         "parameters": {"type": "object", "properties": {"path": {"type": "string"}}}}},
     {"type": "function", "function": {"name": "read_file",
-        "description": "Read the full content of a text file under the user's home.",
+        "description": "Read the full content of a text file in the agent workspace.",
         "parameters": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}}},
     {"type": "function", "function": {"name": "write_file",
         "description": "Create or overwrite a text file. Creates parent directories. Actually writes and runs code.",
@@ -477,7 +477,7 @@ TOOL_SPECS = [
         "description": "Delete a file (not a directory).",
         "parameters": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}}},
     {"type": "function", "function": {"name": "run_shell",
-        "description": "Run a shell command in the user's home directory. Returns stdout+stderr+exit code.",
+        "description": "Run a shell command in an offline sandbox, inside the agent workspace. Returns stdout+stderr+exit code.",
         "parameters": {"type": "object", "properties": {
             "command": {"type": "string"}, "timeout": {"type": "integer"}}, "required": ["command"]}}},
     {"type": "function", "function": {"name": "run_python",
@@ -485,23 +485,41 @@ TOOL_SPECS = [
         "parameters": {"type": "object", "properties": {"code": {"type": "string"}}, "required": ["code"]}}},
 ]
 
+WORKSPACE = Path(os.environ.get("AYHANX_WORKSPACE") or Path.home() / "ayhanx-workspace")
+
 def _safe_resolve(p):
-    base = Path.home()
+    WORKSPACE.mkdir(mode=0o700, parents=True, exist_ok=True)
+    base = WORKSPACE.resolve()
     if not p: return base
-    t = (base / p).expanduser().resolve()
+    t = (base / p).resolve()
     if t != base and base not in t.parents:
-        raise ValueError(f"path escapes home: {p}")
+        raise ValueError(f"path escapes workspace: {p}")
     return t
 
+def _sandbox(argv, timeout, stdin=None):
+    """Run argv inside bubblewrap. No sandbox means no execution."""
+    bwrap, prlimit = shutil.which("bwrap"), shutil.which("prlimit")
+    if not (bwrap and prlimit):
+        return _err("sandbox unavailable (needs Linux with bubblewrap and prlimit); nothing was run")
+    cmd = [prlimit, f"--cpu={timeout}", "--as=1073741824", "--fsize=104857600", "--",
+           bwrap, "--unshare-all", "--die-with-parent", "--new-session", "--clearenv",
+           "--setenv", "PATH", "/usr/bin:/bin", "--setenv", "HOME", "/work"]
+    for d in ("/usr", "/bin", "/lib", "/lib64"):
+        cmd += ["--ro-bind-try", d, d]
+    cmd += ["--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
+            "--bind", str(_safe_resolve("")), "/work", "--chdir", "/work", "--", *argv]
+    try:
+        r = subprocess.run(cmd, input=stdin or "", capture_output=True, text=True,
+                           errors="replace", timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return _err(f"timed out ({timeout}s)")
+    except OSError as e:
+        return _err(f"sandbox failed: {e}")
+    out = r.stdout + (f"\n[stderr]\n{r.stderr}" if r.stderr else "")
+    if r.returncode != 0: out += f"\n[exit code: {r.returncode}]"
+    return out[:10000] or "(no output)"
+
 def _err(m): return json.dumps({"error": m})
-def _ok(m, **ex): return json.dumps({"ok": True, "message": m, **ex})
-
-BLOCKED = ("rm -rf /", "rm -rf /*", "mkfs", ":(){", "dd if=/dev/zero",
-           "> /dev/sda", "chmod -R 000 /", ":(){:|:&};:")
-def _is_destructive(cmd):
-    c = cmd.lower()
-    return any(p in c for p in BLOCKED)
-
 def tool_get_current_time(_a): return datetime.now(timezone.utc).isoformat()
 
 def tool_calculate(a):
@@ -598,45 +616,14 @@ def tool_delete_file(a):
 def tool_run_shell(a):
     cmd = a.get("command", "").strip()
     if not cmd: return _err("command required")
-    if _is_destructive(cmd): return _err("refused: destructive")
     try: timeout = max(1, min(int(a.get("timeout", 30)), 300))
     except (ValueError, TypeError): timeout = 30
-    try:
-        r = subprocess.run(cmd, shell=True, capture_output=True, text=True,
-                            timeout=timeout, cwd=str(Path.home()))
-        out = r.stdout; err = r.stderr; combined = ""
-        if out: combined += out
-        if err:
-            if combined: combined += "\n"
-            combined += f"[stderr]\n{err}"
-        if r.returncode != 0: combined += f"\n[exit code: {r.returncode}]"
-        return combined[:10000] or "(no output)"
-    except subprocess.TimeoutExpired: return _err(f"timed out ({timeout}s)")
-    except FileNotFoundError as e: return _err(f"not found: {e}")
-    except Exception as e: return _err(f"{type(e).__name__}: {e}")
+    return _sandbox(["/bin/sh", "-c", cmd], timeout)
 
 def tool_run_python(a):
     code = a.get("code", "")
     if not code: return _err("code required")
-    try:
-        with tempfile.NamedTemporaryFile(mode="w", suffix=".py", delete=False,
-                                          prefix="ai_agent_", encoding="utf-8") as f:
-            f.write(code); tmp = f.name
-        try:
-            r = subprocess.run(["python3", tmp], capture_output=True, text=True,
-                                timeout=60, cwd=str(Path.home()))
-            out = r.stdout; err = r.stderr; combined = ""
-            if out: combined += out
-            if err:
-                if combined: combined += "\n"
-                combined += f"[stderr]\n{err}"
-            if r.returncode != 0: combined += f"\n[exit code: {r.returncode}]"
-            return combined[:10000] or "(no output)"
-        finally:
-            try: os.unlink(tmp)
-            except Exception: pass
-    except subprocess.TimeoutExpired: return _err("timed out (60s)")
-    except Exception as e: return _err(f"{type(e).__name__}: {e}")
+    return _sandbox(["python3", "-"], 60, code)
 
 TOOL_IMPLS = {
     "get_current_time": tool_get_current_time, "calculate": tool_calculate,
@@ -645,6 +632,54 @@ TOOL_IMPLS = {
     "make_dir": tool_make_dir, "delete_file": tool_delete_file,
     "run_shell": tool_run_shell, "run_python": tool_run_python,
 }
+
+SAFE_TOOLS = {"get_current_time", "calculate"}
+
+def needs_approval(name):
+    return name in TOOL_IMPLS and name not in SAFE_TOOLS and name not in blocked_tools()
+
+APP = Path(os.environ.get("APP_DIR") or Path.home() / ".ai_platform")
+LOG, POLICY = APP / "security.log", APP / "policy.json"
+
+def blocked_tools():
+    try: return set(json.loads(POLICY.read_text())["blocked"])
+    except FileNotFoundError: return set()
+    except Exception: return set(TOOL_IMPLS) - SAFE_TOOLS  # unreadable policy: fail closed
+
+def set_blocked(name, blocked):
+    names = blocked_tools()
+    names.add(name) if blocked else names.discard(name)
+    APP.mkdir(parents=True, exist_ok=True)
+    POLICY.write_text(json.dumps({"blocked": sorted(names)}))
+
+def _log(tool, decision):
+    """Records tool and decision only, never arguments or output."""
+    try:
+        APP.mkdir(parents=True, exist_ok=True)
+        fd = os.open(LOG, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+        with os.fdopen(fd, "a") as f:
+            f.write(json.dumps({"time": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                                "tool": tool, "decision": decision}) + "\n")
+    except OSError: pass
+
+def recent_events(n=50):
+    try: lines = LOG.read_text().splitlines()[-n:]
+    except OSError: return []
+    return [json.loads(x) for x in reversed(lines) if x.startswith("{") and x.endswith("}")]
+
+def sandbox_ready():
+    return "(no output)" == _sandbox(["true"], 5)
+
+def run_tool(name, args, approved=False):
+    """The single gate every agent tool call goes through."""
+    if name not in TOOL_IMPLS: return _err(f"unknown tool: {name}")
+    if name in blocked_tools():
+        _log(name, "blocked by policy"); return _err("blocked by policy")
+    if needs_approval(name) and not approved:
+        _log(name, "denied"); return _err("denied by user")
+    _log(name, "auto" if name in SAFE_TOOLS else "approved")
+    try: return TOOL_IMPLS[name](args)
+    except Exception as e: return _err(f"{type(e).__name__}: {e}")
 PYEOF
 }
 
@@ -673,7 +708,7 @@ from rich.panel import Panel
 from rich.spinner import Spinner
 from rich.table import Table
 from rich.text import Text
-from .tools import TOOL_IMPLS, TOOL_SPECS
+from .tools import TOOL_SPECS, needs_approval, run_tool
 
 VERSION = os.environ.get("AI_RUNNER_VERSION", "5.0.0")
 APP_DIR = Path(os.environ.get("APP_DIR", Path.home() / ".ai_platform"))
@@ -1105,11 +1140,12 @@ def run_agent(client, conv, cfg):
             fn = tc.get("function", {}); name = fn.get("name", "?")
             try: a = json.loads(fn.get("arguments") or "{}")
             except json.JSONDecodeError: a = {}
-            impl = TOOL_IMPLS.get(name)
-            if impl:
-                try: r = impl(a)
-                except Exception as e: r = f"Error: {type(e).__name__}: {e}"
-            else: r = f"Error: unknown tool '{name}'"
+            ok = False
+            if needs_approval(name):
+                console.print(Text(f"\nAgent wants to run {name}:\n{json.dumps(a, indent=2)}"))
+                try: ok = input("Allow? [y/N] ").strip().lower() == "y"
+                except (EOFError, KeyboardInterrupt): ok = False
+            r = run_tool(name, a, ok)
             tool_card(name, a, r)
             msgs.append({"role": "tool", "tool_call_id": tc.get("id", ""), "content": r})
     console.print(error_panel("stopped after 12 steps")); return ""
@@ -1254,18 +1290,19 @@ PYEOF
 write_server() {
   cat > "$RUNNER_DIR/server.py" <<'PYEOF'
 """AyhanX-Agent — web UI with 23 providers + auto-port."""
-import json, os, socket
+import asyncio, base64, hmac, json, os, re, secrets, socket
+from urllib.parse import urlsplit
 from datetime import datetime
 from pathlib import Path
 import httpx
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse, StreamingResponse
 from pydantic import BaseModel
 
 try:
-    from .tools import TOOL_IMPLS, TOOL_SPECS
+    from .tools import TOOL_SPECS, needs_approval, run_tool, blocked_tools, set_blocked, recent_events, sandbox_ready, SAFE_TOOLS, TOOL_IMPLS, WORKSPACE
 except ImportError:
-    from tools import TOOL_IMPLS, TOOL_SPECS
+    from tools import TOOL_SPECS, needs_approval, run_tool, blocked_tools, set_blocked, recent_events, sandbox_ready, SAFE_TOOLS, TOOL_IMPLS, WORKSPACE
 
 VERSION = os.environ.get("AI_RUNNER_VERSION", "5.0.0")
 APP_DIR = Path(os.environ.get("APP_DIR", Path.home() / ".ai_platform"))
@@ -1370,6 +1407,23 @@ def _client_info():
     p = providers.get(name, {"key": "local", "url": "https://api.deepseek.com", "model": "deepseek-chat"})
     return name, p
 
+ROUTING_MODES = ("single", "fallback", "roundrobin")
+_turn = 0
+
+def _candidates(cfg):
+    """(name, key, base, model) in the order to try. Default: the active provider only."""
+    global _turn
+    active, p = _client_info()
+    first = (active, p["key"], p["url"].rstrip("/"), cfg.get("model", p["model"]))
+    mode = cfg.get("routing", "single")
+    if mode == "single": return [first]
+    order = [first] + [(n, q["key"], q["url"].rstrip("/"), q["model"])
+                       for n, q in _load_providers().items() if n != active]
+    if mode == "roundrobin":
+        i = _turn % len(order); _turn += 1
+        order = order[i:] + order[:i]
+    return order
+
 def _headers(name, key):
     h = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
     if name == "openrouter":
@@ -1409,6 +1463,167 @@ class AgentReq(BaseModel):
     enabled: bool
 
 app = FastAPI(title="AyhanX-Agent", version=VERSION)
+
+LOOPBACK = {"127.0.0.1", "localhost", "::1"}
+
+@app.middleware("http")
+async def guard(request, call_next):
+    """Loopback: allow only local Host names. Otherwise: require AYHANX_TOKEN. Always: same-origin."""
+    bind = os.environ.get("HOST", "127.0.0.1")
+    token = os.environ.get("AYHANX_TOKEN", "")
+    host = request.headers.get("host", "")
+    name = urlsplit("//" + host).hostname or ""
+    domain = os.environ.get("AYHANX_DOMAIN", "")
+    if bind in LOOPBACK and name not in LOOPBACK and name != domain:
+        return PlainTextResponse("forbidden host", status_code=403)
+    origin = request.headers.get("origin")
+    if origin and urlsplit(origin).netloc != host:
+        return PlainTextResponse("forbidden origin", status_code=403)
+    if token or domain or bind not in LOOPBACK:
+        ok = False
+        kind, _, value = request.headers.get("authorization", "").partition(" ")
+        if token and kind.lower() == "basic":
+            try:
+                pw = base64.b64decode(value).decode().partition(":")[2]
+                ok = hmac.compare_digest(pw.encode(), token.encode())
+            except ValueError:
+                pass
+        if not ok:
+            return PlainTextResponse("authentication required", status_code=401,
+                                     headers={"WWW-Authenticate": 'Basic realm="AyhanX-Agent"'})
+    return await call_next(request)
+
+PENDING = {}
+
+class ApproveReq(BaseModel):
+    id: str
+    ok: bool
+
+@app.post("/api/approve")
+async def approve(req: ApproveReq):
+    fut = PENDING.pop(req.id, None)
+    if not fut or fut.done(): raise HTTPException(404, "no pending approval")
+    fut.set_result(req.ok)
+    return {"ok": True}
+
+class PolicyReq(BaseModel):
+    tool: str
+    blocked: bool
+
+class RoutingReq(BaseModel):
+    mode: str
+
+@app.post("/api/routing")
+def set_routing(req: RoutingReq):
+    if req.mode not in ROUTING_MODES: raise HTTPException(400, "unknown mode")
+    cfg = _load_cfg(); cfg["routing"] = req.mode; _save_cfg(cfg)
+    return {"ok": True}
+
+class ProviderReq(BaseModel):
+    name: str
+    url: str
+    key: str = ""
+    model: str
+
+def _check_provider(req):
+    u = urlsplit(req.url)
+    if not (u.scheme == "https" or (u.scheme == "http" and u.hostname in LOOPBACK)):
+        raise HTTPException(400, "URL must use https (http is allowed for localhost only)")
+    if not re.fullmatch(r"[a-z0-9_-]{1,30}", req.name) or not req.model.strip():
+        raise HTTPException(400, "name (a-z, 0-9, - _) and model are required")
+    return {"key": req.key or "local", "url": req.url.rstrip("/"), "model": req.model.strip()}
+
+@app.post("/api/providers/test")
+async def test_provider(req: ProviderReq):
+    p = _check_provider(req)
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            r = await client.get(p["url"] + "/models", headers=_headers(req.name, p["key"]))
+        result = f"HTTP {r.status_code}"
+        try:
+            ids = [m["id"] for m in r.json()["data"]]
+            if ids: result += f" · {len(ids)} models: " + ", ".join(ids[:40])
+        except (ValueError, KeyError, TypeError):
+            pass
+        return {"result": result}
+    except httpx.HTTPError as e:
+        return {"result": f"failed: {type(e).__name__}"}
+
+@app.post("/api/providers/save")
+def save_provider(req: ProviderReq):
+    entry = _check_provider(req)
+    providers = _load_providers(); providers[req.name] = entry
+    fd = os.open(PROVIDERS_FILE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f: json.dump(providers, f, indent=2)
+    return {"result": "saved"}
+
+@app.get("/api/security")
+def security():
+    blocked = blocked_tools()
+    remote = bool(os.environ.get("AYHANX_DOMAIN")) or os.environ.get("HOST", "127.0.0.1") not in LOOPBACK
+    return {"mode": "Remote" if remote else "Local", "active": _client_info()[0],
+            "providers": [{"name": n, "url": p["url"], "model": p["model"]} for n, p in _load_providers().items()],
+            "routing": _load_cfg().get("routing", "single"), "sandbox": sandbox_ready(), "workspace": str(WORKSPACE), "events": recent_events(),
+            "tools": [{"name": n, "blocked": n in blocked} for n in TOOL_IMPLS if n not in SAFE_TOOLS]}
+
+@app.post("/api/security/policy")
+def policy(req: PolicyReq):
+    if req.tool not in TOOL_IMPLS or req.tool in SAFE_TOOLS: raise HTTPException(400, "unknown tool")
+    set_blocked(req.tool, req.blocked)
+    return {"ok": True}
+
+SECURITY_HTML = r"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Settings · AyhanX-Agent</title>
+<style>:root{color-scheme:dark}body{background:#080b12;color:#e8eef7;font:15px/1.6 system-ui;max-width:640px;margin:auto;padding:24px}
+a{color:#5eead4}table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:1px solid #232a3d;overflow-wrap:anywhere}
+button{font:inherit;background:#161b27;color:inherit;border:1px solid #2f3849;border-radius:8px;padding:4px 12px;cursor:pointer}input{font:inherit;background:#10141e;color:inherit;border:1px solid #2f3849;border-radius:8px;padding:4px 8px;max-width:100%}</style></head>
+<body><a href="/">← Chat</a><h1>Settings</h1><p id="status" role="status">Loading…</p>
+<h2>Providers</h2><table id="providers"></table>
+<p><button id="omni" type="button">Fill in OmniRoute</button></p>
+<p><input id="pname" placeholder="name" aria-label="Provider name">
+<input id="purl" placeholder="https://…/v1" aria-label="Base URL">
+<input id="pkey" type="password" placeholder="API key" aria-label="API key" autocomplete="off">
+<input id="pmodel" placeholder="model" aria-label="Default model"></p>
+<p><button id="ptest" type="button">Test</button> <button id="psave" type="button">Save</button> <span id="presult" role="status"></span></p>
+<h2>Provider routing</h2>
+<label for="routing">When sending a message</label> <select id="routing">
+<option value="single">Use the active provider only</option>
+<option value="fallback">Fall back to other providers on failure</option>
+<option value="roundrobin">Rotate between providers</option></select>
+<p>The last two send your conversation to other configured providers, using each one’s default model.</p>
+<h2>Tools</h2><table id="tools"></table><h2>Recent activity</h2><table id="events"></table>
+<script>
+const $=id=>document.getElementById(id);
+function row(table,cells){const tr=$(table).insertRow();for(const c of cells)tr.insertCell().append(c);}
+async function load(){
+  const r=await fetch('/api/security'); if(!r.ok){$('status').textContent='Could not load ('+r.status+')';return;}
+  const d=await r.json();
+  $('providers').textContent='';
+  for(const p of d.providers){const b=document.createElement('button');b.textContent=p.name===d.active?'Active':'Use';b.disabled=p.name===d.active;
+    b.onclick=async()=>{await fetch('/api/switch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider:p.name})});load();};
+    row('providers',[p.name,p.model,b]);}
+  $('status').textContent=d.mode+' mode · Sandbox: '+(d.sandbox?'ready':'unavailable, code will not run')+' · Workspace: '+d.workspace;
+  $('routing').value=d.routing;
+  $('routing').onchange=async e=>{await fetch('/api/routing',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:e.target.value})});load();};
+  $('tools').textContent=''; $('events').textContent='';
+  for(const t of d.tools){const b=document.createElement('button');b.textContent=t.blocked?'Unblock':'Block';
+    b.onclick=async()=>{await fetch('/api/security/policy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tool:t.name,blocked:!t.blocked})});load();};
+    row('tools',[t.name,t.blocked?'Blocked':'Asks first',b]);}
+  for(const e of d.events)row('events',[e.time,e.tool,e.decision]);
+  if(!d.events.length)row('events',['No tool activity yet']);
+}
+async function send(action){
+  const body={name:$('pname').value.trim(),url:$('purl').value.trim(),key:$('pkey').value,model:$('pmodel').value.trim()};
+  const r=await fetch('/api/providers/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json(); $('presult').textContent=d.result||d.detail||'error'; if(action==='save'&&r.ok){$('pkey').value='';load();}
+}
+$('ptest').onclick=()=>send('test'); $('psave').onclick=()=>send('save');
+$('omni').onclick=()=>{$('pname').value='omniroute';$('purl').value='http://localhost:20128/v1';$('pmodel').value='auto';};
+load();
+</script></body></html>"""
+
+@app.get("/security", response_class=HTMLResponse)
+def security_page(): return SECURITY_HTML
 
 @app.get("/api/config")
 def get_config():
@@ -1492,6 +1707,8 @@ async def chat(req: ChatReq):
     model = cfg.get("model", p["model"])
     system_prompt = cfg.get("system_prompt", "")
     cid = req.conversation_id or datetime.now().strftime("chat-%Y%m%d-%H%M%S")
+    if not re.fullmatch(r"[\w-]{1,80}", cid):
+        raise HTTPException(400, "invalid conversation id")
     conv_path = CHATS_DIR / f"{cid}.json"
     if conv_path.exists():
         try: messages = json.loads(conv_path.read_text())
@@ -1503,12 +1720,26 @@ async def chat(req: ChatReq):
     async def stream():
         try:
             yield f"data: {json.dumps({'type':'start','conversation_id':cid})}\n\n"
-            if req.agent:
-                async for chunk in _run_agent(messages, name, key, base, model, system_prompt, cid, conv_path):
+            run = _run_agent if req.agent else _run_chat
+            order = _candidates(cfg)
+            for i, (name, key, base, model) in enumerate(order):
+                gen = run(messages, name, key, base, model, system_prompt, cid, conv_path)
+                try:
+                    first = await gen.__anext__()
+                    failed = json.loads(first[5:]).get("type") == "error"
+                except Exception as e:
+                    first = f"data: {json.dumps({'type':'error','message':str(e)})}\n\n"
+                    failed = True
+                # retry only when nothing has been shown or executed yet
+                if failed and i + 1 < len(order):
+                    print(f"[route] {name} failed, trying next provider", flush=True)
+                    await gen.aclose()
+                    continue
+                print(f"[route] using {name} · {model}", flush=True)
+                yield first
+                async for chunk in gen:
                     yield chunk
-            else:
-                async for chunk in _run_chat(messages, name, key, base, model, system_prompt, cid, conv_path):
-                    yield chunk
+                break
         except Exception as e:
             yield f"data: {json.dumps({'type':'error','message':str(e)})}\n\n"
 
@@ -1576,11 +1807,18 @@ async def _run_agent(messages, name, key, base, model, system_prompt, cid, conv_
             try: args = json.loads(fn.get("arguments") or "{}")
             except json.JSONDecodeError: args = {}
             yield f"data: {json.dumps({'type':'tool','name':tname,'args':args})}\n\n"
-            impl = TOOL_IMPLS.get(tname)
-            if impl:
-                try: result = impl(args)
-                except Exception as e: result = f"{type(e).__name__}: {e}"
-            else: result = f"unknown tool: {tname}"
+            ok = False
+            if needs_approval(tname):
+                aid = secrets.token_urlsafe(16)
+                fut = PENDING[aid] = asyncio.get_running_loop().create_future()
+                try:
+                    yield f"data: {json.dumps({'type':'approval','id':aid,'name':tname,'args':args})}\n\n"
+                    ok = await asyncio.wait_for(fut, 120)
+                except asyncio.TimeoutError:
+                    pass
+                finally:
+                    PENDING.pop(aid, None)
+            result = await asyncio.to_thread(run_tool, tname, args, ok)
             yield f"data: {json.dumps({'type':'tool_result','text':result[:800]})}\n\n"
             msgs.append({"role": "tool", "tool_call_id": tc.get("id", ""), "content": result})
     yield f"data: {json.dumps({'type':'delta','text':'\n\n[agent stopped after 12 iterations]'})}\n\n"
@@ -1864,6 +2102,7 @@ z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 </div>
 <div class="convs" id="convs"></div>
 <div class="sidebar-foot">
+      <a href="/security" style="display:block;margin-bottom:8px;color:var(--accent);font-size:12.5px">⚙ Settings</a>
 <button class="provider-btn" onclick="openProviderPicker()">
 <span class="dot" id="provider-dot"></span>
 <span class="provider-name" id="provider-name">DeepSeek</span>
@@ -1949,7 +2188,7 @@ function md(text){
   s = s.replace(/^# (.+)$/gm,'<h1>$1</h1>');
   s = s.replace(/^- (.+)$/gm,'<li>$1</li>');
   s = s.replace(/(<li>.*<\/li>\n?)+/g,m=>`<ul>${m}</ul>`);
-  s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2" target="_blank">$1</a>');
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s"']+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
   s = s.replace(/^&gt; (.+)$/gm,'<blockquote>$1</blockquote>');
   s = s.split('\n\n').map(p=>p.trim()).filter(Boolean).map(p=>{
     if(/^<(h[1-6]|ul|ol|pre|blockquote|li)/.test(p)) return p;
@@ -2095,6 +2334,11 @@ async function sendMessage(){
               mdEl.innerHTML = md(answer) + '<span class="cursor"></span>';
               scrollDown();
             }
+            else if(obj.type === 'approval'){
+              const ok = window.confirm('Agent wants to run ' + obj.name + ':\n\n' + JSON.stringify(obj.args, null, 2));
+              await fetch('/api/approve', {method:'POST', headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({id: obj.id, ok})});
+            }
             else if(obj.type === 'tool'){
               const container = document.createElement('div');
               container.className = 'tool-cards';
@@ -2221,7 +2465,9 @@ def health(): return {"ok": True, "version": VERSION}
 if __name__ == "__main__":
     import uvicorn
     port = int(os.environ.get("PORT", "8080"))
-    host = os.environ.get("HOST", "0.0.0.0")
+    host = os.environ.get("HOST", "127.0.0.1")
+    if host not in LOOPBACK and len(os.environ.get("AYHANX_TOKEN", "")) < 16:
+        import sys; sys.exit("  ✘ HOST is not loopback: set AYHANX_TOKEN (16+ characters)")
 
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     try:
@@ -2250,12 +2496,38 @@ cmd_tui() { cd "$APP_DIR"; PYTHONPATH="$APP_DIR" "$VENV/bin/python" -m runner.tu
 cmd_web() {
   local port="${1:-8080}"
   section "Starting web UI on :$port"
-  local ip; ip="$(hostname -I 2>/dev/null | awk '{print $1}')"
   printf '%s  →%s http://localhost:%s\n' "$B4" "$RS" "$port"
-  [[ -n "$ip" ]] && printf '%s  →%s http://%s:%s  (LAN)\n' "$B4" "$RS" "$ip" "$port"
+  [[ -n "${HOST:-}" ]] && printf '%s  →%s listening on %s\n' "$B4" "$RS" "$HOST"
   printf '%s  Ctrl+C to stop%s\n\n' "$DM" "$RS"
   cd "$APP_DIR"
   PORT="$port" PYTHONPATH="$APP_DIR" exec "$VENV/bin/python" -m runner.server
+}
+
+cmd_domain() {
+  local domain="${1:-}" cert="${2:-}" key="${3:-}" port=8080 conf="$APP_DIR/Caddyfile" tls="" token
+  local re='^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$'
+  [[ "$domain" =~ $re ]] || { err "usage: domain <name> [cert.pem key.pem]"; return 1; }
+  command -v caddy >/dev/null && command -v openssl >/dev/null || { err "caddy and openssl are required"; return 1; }
+  getent ahosts "$domain" >/dev/null || { err "no DNS record for $domain"; return 1; }
+  if [[ -n "$cert" ]]; then
+    [[ -f "$cert" && -f "$key" ]] || { err "certificate or key file not found"; return 1; }
+    openssl x509 -in "$cert" -noout -checkend 0 >/dev/null || { err "certificate is invalid or expired"; return 1; }
+    tls="tls \"$(realpath "$cert")\" \"$(realpath "$key")\""
+  fi
+  "$VENV/bin/python" -c "import socket; socket.socket().bind(('127.0.0.1', $port))" 2>/dev/null \
+    || { err "port $port is busy"; return 1; }
+  [[ -s "$APP_DIR/web_token" ]] || (umask 077; openssl rand -hex 24 > "$APP_DIR/web_token")
+  token="$(cat "$APP_DIR/web_token")"
+  printf '%s {\n  %s\n  reverse_proxy 127.0.0.1:%s\n}\n' "$domain" "$tls" "$port" > "$conf"
+  caddy validate --adapter caddyfile --config "$conf" >/dev/null 2>&1 || { err "caddy rejected the config or certificate"; return 1; }
+  info "password file: $APP_DIR/web_token (any username)"
+  cd "$APP_DIR"
+  HOST=127.0.0.1 PORT="$port" AYHANX_DOMAIN="$domain" AYHANX_TOKEN="$token" PYTHONPATH="$APP_DIR" \
+    "$VENV/bin/python" -m runner.server & local server=$!
+  caddy run --adapter caddyfile --config "$conf" & local proxy=$!
+  trap 'kill "$server" "$proxy" 2>/dev/null' INT TERM
+  wait -n || true
+  kill "$server" "$proxy" 2>/dev/null || true
 }
 
 cmd_switch() {
@@ -2433,7 +2705,7 @@ main() {
       --provider)   shift; export AYHANX_PROVIDER="${1:-}"; shift || break ;;
       --provider=*) export AYHANX_PROVIDER="${1#*=}"; shift ;;
       --)           shift; break ;;
-      ask|health|config|version|switch|chat|tui|web) break ;;
+      ask|health|config|version|switch|chat|tui|web|domain) break ;;
       *)            break ;;
     esac
   done
@@ -2453,6 +2725,14 @@ main() {
       sleep 0.2
       cmd_web "$@"
       ;;
+    domain)
+      shift
+      local args=() f
+      for f in "$@"; do [[ -f "$f" ]] && f="$(realpath "$f")"; args+=("$f"); done
+      ensure_env; ensure_key
+      write_tools; write_tui; write_server
+      cmd_domain "${args[@]}"
+      ;;
     chat|tui|"")
       ensure_env; ensure_key
       section "Starting"
@@ -2464,10 +2744,9 @@ main() {
       ;;
     *)
       err "unknown mode: $1"
-      info "usage: $0 [--provider NAME] [chat|web|ask|health|config|version|switch]"
+      info "usage: $0 [--provider NAME] [chat|web|ask|health|config|version|switch|domain]"
       exit 1
       ;;
   esac
 }
-
 main "$@"
