@@ -1572,92 +1572,657 @@ def policy(req: PolicyReq):
     set_blocked(req.tool, req.blocked)
     return {"ok": True}
 
-SECURITY_HTML = r"""<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard · AyhanX-Agent</title>
+SECURITY_HTML = r"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard · AyhanX-Agent</title>
 <style>
-:root{color-scheme:light dark;--bg:#f5f5f7;--card:#fff;--side:rgba(232,232,237,.85);--ink:#1d1d1f;--dim:#6e6e73;--line:rgba(60,60,67,.14);--fill:rgba(118,118,128,.12);--seg:#fff;--accent:#0066d6;--good:#1d7a35;--bad:#c4271d}
-@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--side:rgba(28,28,30,.85);--ink:#f5f5f7;--dim:#98989d;--line:rgba(120,120,128,.3);--fill:rgba(118,118,128,.24);--seg:#636366;--accent:#409cff;--good:#30d158;--bad:#ff6961}}
-*{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.47 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;display:flex;min-height:100vh}
-nav{width:230px;flex-shrink:0;padding:20px 12px;background:var(--side);backdrop-filter:blur(20px);border-right:1px solid var(--line);position:sticky;top:0;height:100vh}
-nav a{display:block;padding:8px 12px;border-radius:9px;color:var(--ink);text-decoration:none}
-nav a[aria-current]{background:var(--accent);color:#fff}
-@media(prefers-color-scheme:dark){nav a[aria-current]{color:#000}}
-nav .back{color:var(--accent);margin-bottom:16px}
-main{flex:1;min-width:0;max-width:720px;margin:0 auto;padding:32px 20px}
-h1{font-size:28px;letter-spacing:-.02em;margin-bottom:20px}h2{font-size:13px;font-weight:600;color:var(--dim);margin:24px 0 8px 16px}
-.group,table{width:100%;background:var(--card);border-radius:14px;border-collapse:collapse}
-.group{padding:16px}
-td{padding:11px 16px;border-top:1px solid var(--line);overflow-wrap:anywhere}tr:first-child td{border-top:0}td:last-child{text-align:right}
-dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0}dd{color:var(--dim);overflow-wrap:anywhere}
-.good{color:var(--good)}.bad{color:var(--bad)}
-p{color:var(--dim);font-size:13px;margin:8px 16px;overflow-wrap:anywhere}
-input{font:inherit;color:inherit;width:100%;background:var(--fill);border:0;border-radius:10px;padding:10px 12px;margin-bottom:8px}
-button{font:inherit;font-weight:500;border:0;border-radius:980px;padding:6px 16px;background:var(--fill);color:var(--accent);cursor:pointer;transition:transform .1s ease-out}
-button:active{transform:scale(.97)}button:disabled{background:none;color:var(--dim);cursor:default}
-.primary{background:var(--accent);color:#fff}
-@media(prefers-color-scheme:dark){.primary{color:#000}}
-.switch{width:51px;height:31px;padding:2px;background:var(--fill)}
-.switch::before{content:'';display:block;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .2s ease-out}
-.switch[aria-checked=true]{background:#30b850}.switch[aria-checked=true]::before{transform:translateX(20px)}
-.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px}
-.seg button{flex:1;border-radius:8px;color:var(--ink);background:none}.seg button[aria-pressed=true]{background:var(--seg);box-shadow:0 1px 3px rgba(0,0,0,.2)}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+:root{
+  --bg:#0b0f17;--bg2:#0e1322;--panel:#141b2d;--panel2:#1a2440;--panel3:#232e4c;
+  --border:#232c42;--border2:#33405e;--text:#e8eef7;--dim:#93a0ba;--mute:#5f6b82;
+  --accent:#8ea2ff;--accent2:#6c83f0;--glow:rgba(142,162,255,.16);
+  --good:#34d399;--warn:#fbbf24;--bad:#f87171;--blue:#60a5fa;--violet:#a78bfa;
+  --radius:16px;--radius-sm:10px;
+}
+@media(prefers-color-scheme:light){
+  :root{--bg:#eef1f8;--bg2:#e7ebf5;--panel:#ffffff;--panel2:#f4f6fc;--panel3:#eaecf5;
+    --border:#dbe0ee;--border2:#c7cee0;--text:#182035;--dim:#5a6478;--mute:#8a94a8;
+    --accent:#3152d6;--accent2:#4a63d8;--glow:rgba(49,82,214,.14);
+    --good:#0f7a46;--warn:#9a6a00;--bad:#b4322f;--blue:#1f6fd0;--violet:#7048c8;}
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:
+   radial-gradient(1200px 600px at 12% -8%, var(--glow), transparent 60%),
+   radial-gradient(900px 500px at 96% 108%, rgba(167,139,250,.10), transparent 55%),
+   var(--bg);
+  color:var(--text);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;min-height:100vh}
+a{color:var(--accent);text-decoration:none}
+.shell{display:flex;min-height:100vh}
+
+/* ---------- sidebar ---------- */
+.sidebar{width:248px;flex-shrink:0;position:sticky;top:0;height:100vh;
+  display:flex;flex-direction:column;padding:20px 14px;
+  background:linear-gradient(180deg, rgba(20,27,45,.72), rgba(11,15,23,.6));
+  -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
+  border-right:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 8px 18px}
+.brand-mark{width:34px;height:34px;border-radius:11px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;color:#0a0e14;font-weight:800;font-size:17px;
+  box-shadow:0 0 20px var(--glow)}
+.brand-name{font-weight:700;font-size:14px;letter-spacing:-.01em}
+.brand-sub{font-size:11px;color:var(--mute);margin-top:1px}
+.nav{display:flex;flex-direction:column;gap:3px;margin-top:6px}
+.nav button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;font:inherit;
+  font-size:13.5px;font-weight:500;color:var(--dim);background:none;border:0;border-radius:10px;
+  padding:10px 12px;cursor:pointer;transition:background .16s ease,color .16s ease}
+.nav button:hover{background:rgba(255,255,255,.05);color:var(--text)}
+.nav button[aria-current="page"]{background:linear-gradient(135deg,rgba(142,162,255,.18),rgba(108,131,240,.08));
+  color:var(--accent);box-shadow:inset 0 0 0 1px rgba(142,162,255,.25)}
+.nav .ico{width:18px;height:18px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+.side-foot{margin-top:auto;padding:12px 10px 4px;border-top:1px solid var(--border)}
+.side-status{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--dim);padding:6px 4px}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--mute);box-shadow:0 0 8px currentColor}
+.dot.ok{background:var(--good);color:var(--good)}
+.dot.err{background:var(--bad);color:var(--bad)}
+.dot.warn{background:var(--warn);color:var(--warn)}
+.side-chat{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;
+  padding:9px 12px;border-radius:10px;font-size:12.5px;font-weight:600;color:var(--accent);
+  background:rgba(142,162,255,.08);border:1px solid rgba(142,162,255,.24);transition:.16s}
+.side-chat:hover{background:rgba(142,162,255,.16)}
+
+/* ---------- content ---------- */
+.content{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;
+  padding:16px 30px;border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg, rgba(11,15,23,.8), rgba(11,15,23,.55));
+  -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%)}
+.menu-btn{display:none;background:var(--panel2);border:1px solid var(--border);color:var(--text);
+  width:38px;height:38px;border-radius:10px;font-size:18px;cursor:pointer}
+.topbar h1{font-size:20px;font-weight:700;letter-spacing:-.02em;flex:1}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;
+  font-size:12px;font-weight:600;border:1px solid var(--border2);background:var(--panel2);color:var(--dim)}
+.pill .dot{width:7px;height:7px}
+.ghost-btn{font:inherit;font-size:12.5px;font-weight:600;color:var(--dim);background:var(--panel2);
+  border:1px solid var(--border2);border-radius:10px;padding:8px 13px;cursor:pointer;transition:.16s}
+.ghost-btn:hover{color:var(--text);border-color:var(--accent)}
+.ghost-btn:disabled{opacity:.5;cursor:default}
+main{padding:26px 30px 60px;max-width:1080px;width:100%;margin:0 auto}
 .page[hidden]{display:none}
-@media(max-width:640px){body{display:block}nav{width:100%;height:auto;display:flex;overflow-x:auto;gap:4px;padding:10px;z-index:1}nav a{white-space:nowrap}nav .back{margin:0}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.page h1.title{font-size:26px;letter-spacing:-.025em;margin-bottom:4px}
+.page .lead{color:var(--dim);font-size:14px;margin-bottom:22px;max-width:60ch}
+
+/* ---------- cards ---------- */
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(4,1fr);margin-bottom:22px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.kpis{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--panel),rgba(20,27,45,.6));border:1px solid var(--border);
+  border-radius:var(--radius);padding:18px}
+.kpi{position:relative;overflow:hidden}
+.kpi .k-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.kpi .k-label{font-size:12px;font-weight:600;color:var(--dim);letter-spacing:.02em;text-transform:uppercase}
+.kpi .k-ico{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-size:15px;background:var(--panel3);color:var(--accent)}
+.kpi .k-val{font-size:22px;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere;line-height:1.2}
+.kpi .k-sub{font-size:12px;color:var(--mute);margin-top:4px;overflow-wrap:anywhere}
+.kpi.ok .k-ico{color:var(--good);background:rgba(52,211,153,.14)}
+.kpi.bad .k-ico{color:var(--bad);background:rgba(248,113,113,.14)}
+.kpi.warn .k-ico{color:var(--warn);background:rgba(251,191,36,.14)}
+.kpi .k-val.ok{color:var(--good)}.kpi .k-val.bad{color:var(--bad)}.kpi .k-val.warn{color:var(--warn)}
+
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px}
+.card-head h2{font-size:15px;font-weight:700;letter-spacing:-.01em}
+.card-head .hint{font-size:12px;color:var(--mute)}
+.two{grid-template-columns:1.35fr 1fr}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+
+dl.kv{display:flex;flex-direction:column;gap:0}
+dl.kv div{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid var(--border)}
+dl.kv div:first-child{border-top:0}
+dl.kv dt{color:var(--dim);font-size:13px;flex-shrink:0}
+dl.kv dd{font-size:13px;font-weight:600;text-align:right;overflow-wrap:anywhere}
+.mono{font-family:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;font-size:12.5px}
+
+/* ---------- tables / rows ---------- */
+.list{display:flex;flex-direction:column;gap:8px}
+.prow{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--border);
+  border-radius:12px;background:var(--panel2);transition:border-color .16s}
+.prow:hover{border-color:var(--border2)}
+.prow.active{border-color:rgba(142,162,255,.4);background:linear-gradient(135deg,rgba(142,162,255,.10),transparent)}
+.prow .avatar{width:34px;height:34px;border-radius:9px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:14px;background:var(--panel3);color:var(--accent);text-transform:uppercase}
+.prow .p-main{flex:1;min-width:0}
+.prow .p-name{font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
+.prow .p-meta{font-size:12px;color:var(--mute);overflow-wrap:anywhere;margin-top:2px}
+.badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--panel3);color:var(--dim)}
+.badge.on{background:rgba(52,211,153,.16);color:var(--good)}
+.badge.off{background:rgba(248,113,113,.16);color:var(--bad)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;
+  padding:3px 9px;border-radius:999px;background:var(--panel3);color:var(--dim)}
+
+.btn{font:inherit;font-size:12.5px;font-weight:600;border-radius:10px;padding:8px 14px;cursor:pointer;border:1px solid transparent;transition:.16s}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0a0e14;box-shadow:0 4px 16px var(--glow)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.primary:active{transform:scale(.97)}
+.btn.soft{background:var(--panel3);color:var(--text);border-color:var(--border2)}
+.btn.soft:hover{border-color:var(--accent);color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+
+/* ---------- segmented ---------- */
+.seg{display:inline-flex;background:var(--panel3);border-radius:12px;padding:3px;gap:3px}
+.seg button{font:inherit;font-size:12.5px;font-weight:600;color:var(--dim);background:none;border:0;
+  border-radius:9px;padding:8px 14px;cursor:pointer;transition:.16s}
+.seg button:hover{color:var(--text)}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.3),inset 0 0 0 1px rgba(142,162,255,.25)}
+
+/* ---------- switch ---------- */
+.switch{position:relative;width:46px;height:27px;flex-shrink:0;border-radius:999px;border:1px solid var(--border2);
+  background:var(--panel3);cursor:pointer;transition:background .2s}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35);transition:transform .2s ease}
+.switch[aria-checked="true"]{background:linear-gradient(135deg,var(--good),#22a06b);border-color:transparent}
+.switch[aria-checked="true"]::after{transform:translateX(19px)}
+.switch:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* ---------- forms ---------- */
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:620px){.form{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;font-weight:600;color:var(--dim)}
+input{font:inherit;font-size:13.5px;color:var(--text);background:var(--bg2);border:1px solid var(--border2);
+  border-radius:10px;padding:10px 12px;width:100%;transition:border-color .16s,box-shadow .16s}
+input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.form-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px;align-items:center}
+.note{font-size:12.5px;color:var(--mute);margin-top:10px;overflow-wrap:anywhere}
+.note.ok{color:var(--good)}.note.err{color:var(--bad)}
+
+/* ---------- activity timeline ---------- */
+.timeline{display:flex;flex-direction:column;gap:2px}
+.tl{display:flex;align-items:center;gap:12px;padding:10px 4px;border-top:1px solid var(--border)}
+.tl:first-child{border-top:0}
+.tl .t-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;background:var(--mute)}
+.tl.allowed .t-dot{background:var(--good);box-shadow:0 0 8px var(--good)}
+.tl.blocked .t-dot{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+.tl.approved .t-dot{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+.tl .t-tool{font-weight:600;font-size:13px;min-width:120px}
+.tl .t-time{font-size:12px;color:var(--mute);margin-left:auto;text-align:right}
+.filters{display:flex;gap:7px;flex-wrap:wrap}
+.filters button{font:inherit;font-size:12px;font-weight:600;color:var(--dim);background:var(--panel3);
+  border:1px solid transparent;border-radius:999px;padding:6px 13px;cursor:pointer;transition:.16s}
+.filters button[aria-pressed="true"]{background:rgba(142,162,255,.16);color:var(--accent);border-color:rgba(142,162,255,.3)}
+
+/* ---------- states ---------- */
+.empty{padding:36px 20px;text-align:center;color:var(--mute);font-size:13px}
+.empty .e-ico{font-size:30px;opacity:.5;margin-bottom:8px}
+.skeleton{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--panel2),var(--panel3),var(--panel2));
+  background-size:200% 100%;animation:sk 1.2s linear infinite}
+@keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.banner{display:none;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;margin-bottom:18px;
+  font-size:13px;border:1px solid rgba(248,113,113,.4);background:rgba(248,113,113,.1);color:var(--bad)}
+.banner.show{display:flex}
+.banner.ok{border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.1);color:var(--good)}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+@media(max-width:860px){
+  .sidebar{position:fixed;left:0;top:0;z-index:60;transform:translateX(-105%);transition:transform .28s cubic-bezier(.34,1.4,.64,1);width:260px}
+  .sidebar.open{transform:translateX(0);box-shadow:0 0 60px rgba(0,0,0,.6)}
+  .menu-btn{display:inline-flex;align-items:center;justify-content:center}
+  .topbar{padding:14px 16px}
+  main{padding:20px 16px 60px}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style></head><body>
-<nav aria-label="Sections"><a class="back" href="/">‹ Chat</a><a href="#overview">Overview</a><a href="#providers-page">Providers</a><a href="#tools-page">Tools</a><a href="#activity">Activity</a></nav>
-<main>
-<div class="page" id="overview"><h1>Overview</h1><dl class="group">
-<div><dt>Sandbox</dt><dd id="sandbox">Checking…</dd></div><div><dt>Mode</dt><dd id="mode">–</dd></div>
-<div><dt>Active provider</dt><dd id="active">–</dd></div><div><dt>Blocked tools</dt><dd id="count">–</dd></div></dl>
-<p id="status" role="status"></p></div>
-<div class="page" id="providers-page" hidden><h1>Providers</h1><table id="providers"></table>
-<h2>Routing</h2><div class="seg" id="routing" role="group" aria-label="Provider routing">
-<button type="button" data-mode="single">Active only</button><button type="button" data-mode="fallback">Fallback</button><button type="button" data-mode="roundrobin">Rotate</button></div>
-<p>Fallback and Rotate send your conversation to other configured providers.</p>
-<h2>Add or update</h2><div class="group"><input id="pname" placeholder="Name" aria-label="Provider name"><input id="purl" placeholder="Base URL (https://…/v1)" aria-label="Base URL">
-<input id="pkey" type="password" placeholder="API key" aria-label="API key" autocomplete="off"><input id="pmodel" placeholder="Model" aria-label="Default model">
-<button id="psave" type="button" class="primary">Save</button> <button id="ptest" type="button">Test</button> <button id="omni" type="button">Use OmniRoute values</button></div>
-<p id="presult" role="status"></p></div>
-<div class="page" id="tools-page" hidden><h1>Tools</h1><table id="tools"></table><p>A switched-on tool still asks before it runs. Switch it off to block it.</p></div>
-<div class="page" id="activity" hidden><h1>Activity</h1><table id="events"></table></div>
-</main><script>
-const $=id=>document.getElementById(id);
-const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
-function row(t,cells){const tr=$(t).insertRow();for(const c of cells)tr.insertCell().append(c);}
-function btn(text,fn){const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;return b;}
-async function load(){
-  let d; try{const r=await fetch('/api/security');if(!r.ok)throw new Error(r.status);d=await r.json();}
-  catch(e){$('status').textContent='Could not load the dashboard ('+e.message+'). Reload to try again.';return;}
-  $('sandbox').textContent=d.sandbox?'Ready':'Unavailable';$('sandbox').className=d.sandbox?'good':'bad';
-  $('mode').textContent=d.mode;$('active').textContent=d.active;$('count').textContent=d.tools.filter(t=>t.blocked).length;
-  $('status').textContent=(d.sandbox?'':'Code will not run until the sandbox is available. ')+'Workspace: '+d.workspace;
-  for(const b of $('routing').children)b.setAttribute('aria-pressed',b.dataset.mode===d.routing);
-  for(const i of ['providers','tools','events'])$(i).textContent='';
-  for(const p of d.providers){const b=btn(p.name===d.active?'Active':'Use',async()=>{await post('/api/switch',{provider:p.name});load();});b.disabled=p.name===d.active;row('providers',[p.name,p.model,b]);}
-  if(!d.providers.length)row('providers',['No providers yet. Add one to start chatting.']);
-  for(const t of d.tools){const b=btn('',async()=>{await post('/api/security/policy',{tool:t.name,blocked:!t.blocked});load();});
-    b.className='switch';b.setAttribute('role','switch');b.setAttribute('aria-checked',!t.blocked);b.setAttribute('aria-label','Allow '+t.name);row('tools',[t.name,b]);}
-  for(const e of d.events)row('events',[new Date(e.time).toLocaleString(),e.tool,e.decision]);
-  if(!d.events.length)row('events',['No tool activity yet. Turn on Agent Mode and give it a task.']);
-}
-async function send(action){
-  $('presult').textContent='Working…';
-  try{const r=await post('/api/providers/'+action,{name:$('pname').value.trim(),url:$('purl').value.trim(),key:$('pkey').value,model:$('pmodel').value.trim()});
-    const d=await r.json();$('presult').textContent=typeof(d.result||d.detail)==='string'?(d.result||d.detail):'Check the fields and try again.';
-    if(action==='save'&&r.ok){$('pkey').value='';load();}}catch(e){$('presult').textContent='Request failed.';}
-}
-$('ptest').onclick=()=>send('test');$('psave').onclick=()=>send('save');
-$('omni').onclick=()=>{$('pname').value='omniroute';$('purl').value='http://localhost:20128/v1';$('pmodel').value='auto';};
-for(const b of $('routing').children)b.onclick=async()=>{await post('/api/routing',{mode:b.dataset.mode});load();};
-function show(){const id=document.getElementById(location.hash.slice(1))?location.hash.slice(1):'overview';
-  for(const p of document.querySelectorAll('.page'))p.hidden=p.id!==id;
-  for(const a of document.querySelectorAll('nav a[href^="#"]'))a.toggleAttribute('aria-current',a.hash==='#'+id);
-  scrollTo(0,0);}
-addEventListener('hashchange',show);show();
-load();
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Dashboard sections">
+    <div class="brand" id="brandMark">
+      <div class="brand-mark">&#9670;</div>
+      <div><div class="brand-name">AyhanX-Agent</div><div class="brand-sub">v<span id="ver">6.0.0</span> &middot; Dashboard</div></div>
+    </div>
+    <nav class="nav" id="nav" aria-label="Sections">
+      <button type="button" data-page="overview"><span class="ico">&#9633;</span> Overview</button>
+      <button type="button" data-page="providers"><span class="ico">&#9670;</span> Providers &amp; Models</button>
+      <button type="button" data-page="permissions"><span class="ico">&#9881;</span> Tools &amp; Permissions</button>
+      <button type="button" data-page="activity"><span class="ico">&#9776;</span> Activity</button>
+    </nav>
+    <div class="side-foot">
+      <div class="side-status"><span class="dot" id="sbDot"></span><span id="sbText">Connecting&hellip;</span></div>
+      <a class="side-chat" href="/">&#8592; Back to chat</a>
+    </div>
+  </aside>
+  <div class="content">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">&#9776;</button>
+      <h1 id="pageTitle">Overview</h1>
+      <span class="pill" id="topPill"><span class="dot" id="topDot"></span><span id="topPillText">Loading</span></span>
+      <button class="ghost-btn" id="refreshBtn" type="button">Refresh</button>
+    </header>
+    <main>
+      <div class="banner" id="banner" role="alert"><span>&#9888;</span><span id="bannerText"></span></div>
+
+      <!-- ================= OVERVIEW ================= -->
+      <section class="page" id="page-overview" aria-labelledby="t-overview">
+        <h1 class="title" id="t-overview">Overview</h1>
+        <p class="lead">Live health of your agent, sandbox and provider routing.</p>
+        <div class="grid kpis" id="kpis">
+          <div class="card kpi" id="kpiSandbox">
+            <div class="k-top"><span class="k-label">Sandbox</span><span class="k-ico">&#9881;</span></div>
+            <div class="k-val" id="kSandbox"><span class="skeleton" style="display:inline-block;width:90px"></span></div>
+            <div class="k-sub" id="kSandboxSub">checking&hellip;</div>
+          </div>
+          <div class="card kpi" id="kpiMode">
+            <div class="k-top"><span class="k-label">Runtime mode</span><span class="k-ico">&#8646;</span></div>
+            <div class="k-val" id="kMode"><span class="skeleton" style="display:inline-block;width:70px"></span></div>
+            <div class="k-sub" id="kModeSub">&nbsp;</div>
+          </div>
+          <div class="card kpi" id="kpiProvider">
+            <div class="k-top"><span class="k-label">Active provider</span><span class="k-ico">&#9670;</span></div>
+            <div class="k-val" id="kProvider"><span class="skeleton" style="display:inline-block;width:110px"></span></div>
+            <div class="k-sub" id="kProviderSub">&nbsp;</div>
+          </div>
+          <div class="card kpi" id="kpiBlocked">
+            <div class="k-top"><span class="k-label">Blocked tools</span><span class="k-ico">&#9940;</span></div>
+            <div class="k-val" id="kBlocked"><span class="skeleton" style="display:inline-block;width:40px"></span></div>
+            <div class="k-sub" id="kBlockedSub">&nbsp;</div>
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <div class="card-head"><h2>System health</h2><span class="hint">live</span></div>
+            <dl class="kv">
+              <div><dt>Workspace</dt><dd class="mono" id="ovWorkspace">&ndash;</dd></div>
+              <div><dt>Routing</dt><dd id="ovRouting">&ndash;</dd></div>
+              <div><dt>Sandbox backend</dt><dd id="ovSandbox">&ndash;</dd></div>
+              <div><dt>Providers configured</dt><dd id="ovProviders">&ndash;</dd></div>
+              <div><dt>Status</dt><dd id="ovStatus" role="status">&ndash;</dd></div>
+            </dl>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Quick actions</h2></div>
+            <div class="list">
+              <button class="btn soft" type="button" data-goto="providers">Manage providers &amp; routing</button>
+              <button class="btn soft" type="button" data-goto="permissions">Review tool permissions</button>
+              <button class="btn soft" type="button" data-goto="activity">View recent activity</button>
+              <a class="btn primary" href="/" style="text-align:center">Open chat</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PROVIDERS ================= -->
+      <section class="page" id="page-providers" hidden aria-labelledby="t-providers">
+        <h1 class="title" id="t-providers">Providers &amp; Models</h1>
+        <p class="lead">Configure OmniRoute or any OpenAI-compatible provider. Keys are stored server-side; they are never sent to the browser.</p>
+        <div class="grid" style="gap:18px">
+          <div class="card">
+            <div class="card-head"><h2>Configured providers</h2><span class="hint" id="provCount"></span></div>
+            <div class="list" id="providerList"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Routing strategy</h2></div>
+            <div class="seg" id="routing" role="group" aria-label="Provider routing">
+              <button type="button" data-mode="single">Active only</button>
+              <button type="button" data-mode="fallback">Fallback</button>
+              <button type="button" data-mode="roundrobin">Rotate</button>
+            </div>
+            <p class="note">Fallback and Rotate will send your conversation to other configured providers if the active one fails.</p>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Add or update a provider</h2></div>
+            <div class="form">
+              <div class="field"><label for="pname">Name</label><input id="pname" placeholder="omniroute" autocomplete="off"></div>
+              <div class="field"><label for="purl">Base URL</label><input id="purl" placeholder="https://&hellip;/v1" autocomplete="off"></div>
+              <div class="field"><label for="pkey">API key</label><input id="pkey" type="password" placeholder="leave blank for local" autocomplete="off"></div>
+              <div class="field"><label for="pmodel">Default model</label><input id="pmodel" placeholder="auto" autocomplete="off"></div>
+            </div>
+            <div class="form-actions">
+              <button id="psave" type="button" class="btn primary">Save provider</button>
+              <button id="ptest" type="button" class="btn soft">Test connection</button>
+              <button id="omni" type="button" class="btn soft">Fill OmniRoute values</button>
+            </div>
+            <p id="presult" class="note" role="status"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PERMISSIONS ================= -->
+      <section class="page" id="page-permissions" hidden aria-labelledby="t-permissions">
+        <h1 class="title" id="t-permissions">Tools &amp; Permissions</h1>
+        <p class="lead">Every tool call passes through the security manager. Tools left on still request approval before they run; switch one off to block it entirely.</p>
+        <div class="card">
+          <div class="card-head"><h2>Agent tools</h2><span class="hint" id="toolsHint"></span></div>
+          <div class="list" id="toolList"></div>
+        </div>
+      </section>
+
+      <!-- ================= ACTIVITY ================= -->
+      <section class="page" id="page-activity" hidden aria-labelledby="t-activity">
+        <h1 class="title" id="t-activity">Activity</h1>
+        <p class="lead">Recent tool decisions recorded by the security manager.</p>
+        <div class="card">
+          <div class="card-head">
+            <h2>Recent tool activity</h2>
+            <div class="filters" id="actFilters">
+              <button type="button" data-f="all" aria-pressed="true">All</button>
+              <button type="button" data-f="allowed" aria-pressed="false">Allowed</button>
+              <button type="button" data-f="blocked" aria-pressed="false">Blocked</button>
+              <button type="button" data-f="approved" aria-pressed="false">Approved</button>
+            </div>
+          </div>
+          <div class="timeline" id="eventList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<script>
+(function(){
+  "use strict";
+  const $ = function(id){ return document.getElementById(id); };
+  const state = { data:null, activityFilter:"all" };
+  const PAGES = { overview:"Overview", providers:"Providers & Models", permissions:"Tools & Permissions", activity:"Activity" };
+
+  function el(tag, cls, txt){ const n=document.createElement(tag); if(cls) n.className=cls; if(txt!=null) n.textContent=txt; return n; }
+  function post(url, body){
+    return fetch(url, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body||{}) });
+  }
+  function fmtTime(t){
+    if(!t) return "";
+    const d = new Date(t);
+    if(isNaN(d.getTime())) return String(t);
+    return d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
+  }
+  function decisionClass(dec){
+    const s = String(dec||"").toLowerCase();
+    if(s.indexOf("block")>=0 || s.indexOf("deny")>=0) return "blocked";
+    if(s.indexOf("approv")>=0) return "approved";
+    return "allowed";
+  }
+
+  /* ---------- navigation ---------- */
+  function show(page){
+    if(!PAGES[page]) page = "overview";
+    document.querySelectorAll(".page").forEach(function(p){ p.hidden = (p.id !== "page-"+page); });
+    document.querySelectorAll("#nav button").forEach(function(b){ b.setAttribute("aria-current", b.dataset.page===page ? "page" : "false"); });
+    $("pageTitle").textContent = PAGES[page];
+    try { if(history.replaceState) history.replaceState(null,"","#"+page); } catch(e){}
+    closeMenu();
+    window.scrollTo({top:0,behavior:"auto"});
+  }
+  function closeMenu(){ $("sidebar").classList.remove("open"); }
+
+  /* ---------- data load ---------- */
+  function setBanner(text, kind){
+    const b = $("banner");
+    if(!text){ b.classList.remove("show"); return; }
+    b.classList.remove("ok");
+    if(kind==="ok") b.classList.add("ok");
+    $("bannerText").textContent = text;
+    b.classList.add("show");
+  }
+
+  async function load(){
+    $("refreshBtn").disabled = true;
+    try {
+      const r = await fetch("/api/security", {headers:{"Accept":"application/json"}});
+      if(!r.ok) throw new Error("HTTP "+r.status);
+      const d = await r.json();
+      state.data = d;
+      setBanner("");
+      render(d);
+    } catch(e){
+      setBanner("Could not load dashboard data (" + e.message + "). Check the server and press Refresh.");
+      setStatus(false);
+    } finally {
+      $("refreshBtn").disabled = false;
+    }
+  }
+
+  function setStatus(ok, label){
+    const dot = $("sbDot"), txt = $("sbText"), tdot = $("topDot"), tpill = $("topPillText");
+    dot.className = "dot " + (ok ? "ok" : "err");
+    txt.textContent = ok ? "Connected" : "Disconnected";
+    tdot.className = "dot " + (ok ? "ok" : "err");
+    tpill.textContent = ok ? "Online" : "Offline";
+  }
+
+  /* ---------- render ---------- */
+  function render(d){
+    setStatus(true);
+    const sandboxOk = !!d.sandbox;
+    const blockedCount = (d.tools||[]).filter(function(t){ return t.blocked; }).length;
+    const providerCount = (d.providers||[]).length;
+
+    // KPI: sandbox
+    $("kSandbox").textContent = sandboxOk ? "Ready" : "Unavailable";
+    $("kSandbox").className = "k-val " + (sandboxOk ? "ok" : "bad");
+    $("kSandboxSub").textContent = sandboxOk ? "isolated execution active" : "code will not run";
+    $("kpiSandbox").className = "card kpi " + (sandboxOk ? "ok" : "bad");
+
+    // KPI: mode
+    $("kMode").textContent = d.mode || "Local";
+    $("kMode").className = "k-val";
+    $("kModeSub").textContent = (d.mode === "Remote") ? "remote backend" : "loopback only";
+
+    // KPI: provider
+    $("kProvider").textContent = d.active || "-";
+    $("kProvider").className = "k-val";
+    $("kProviderSub").textContent = providerCount + (providerCount===1 ? " provider configured" : " providers configured");
+
+    // KPI: blocked tools
+    $("kBlocked").textContent = blockedCount;
+    $("kBlocked").className = "k-val " + (blockedCount>0 ? "warn" : "ok");
+    $("kBlockedSub").textContent = blockedCount>0 ? "tools disabled by policy" : "all tools available";
+
+    // overview detail
+    $("ovWorkspace").textContent = d.workspace || "-";
+    const routLabel = {single:"Active only", fallback:"Fallback", roundrobin:"Rotate"}[d.routing] || (d.routing||"-");
+    $("ovRouting").textContent = routLabel;
+    $("ovSandbox").textContent = sandboxOk ? "ready" : "unavailable";
+    $("ovProviders").textContent = providerCount;
+    $("ovStatus").textContent = sandboxOk ? "Healthy" : "Degraded (sandbox unavailable)";
+    $("ovStatus").className = sandboxOk ? "" : "bad";
+
+    // banner if sandbox missing
+    if(!sandboxOk){
+      setBanner("Sandbox is unavailable — the agent will not execute code until it is restored. Nothing runs on the host as a fallback.");
+    }
+
+    // providers list
+    renderProviders(d);
+    // tools
+    renderTools(d);
+    // routing
+    document.querySelectorAll("#routing button").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.mode===d.routing ? "true":"false"); });
+    // activity
+    renderActivity(d);
+    // version
+    if(d.version){ $("ver").textContent = d.version; }
+  }
+
+  function providerInitials(name){
+    name = String(name||"?");
+    return name.slice(0,2).toUpperCase();
+  }
+
+  function renderProviders(d){
+    const list = $("providerList");
+    list.innerHTML = "";
+    const providers = d.providers || [];
+    $("provCount").textContent = providers.length + " total";
+    if(!providers.length){
+      const e = el("div","empty");
+      e.appendChild(el("div","e-ico",""));
+      e.appendChild(el("div",null,"No providers yet. Add OmniRoute or any OpenAI-compatible provider below."));
+      list.appendChild(e);
+      return;
+    }
+    providers.forEach(function(p){
+      const isActive = p.name === d.active;
+      const row = el("div","prow" + (isActive ? " active":""));
+      row.appendChild(el("div","avatar", providerInitials(p.name)));
+      const main = el("div","p-main");
+      const nm = el("div","p-name");
+      nm.appendChild(document.createTextNode(p.name));
+      nm.appendChild(el("span","badge "+(isActive?"on":"off"), isActive?"Active":"Idle"));
+      main.appendChild(nm);
+      const meta = el("div","p-meta");
+      meta.textContent = (p.model||"") + (p.url ? "  ·  " + p.url : "");
+      main.appendChild(meta);
+      row.appendChild(main);
+      const btn = el("button","btn soft", isActive ? "Active" : "Use");
+      btn.type = "button";
+      btn.disabled = isActive;
+      btn.addEventListener("click", async function(){
+        btn.disabled = true; btn.textContent = "Switching…";
+        try { await post("/api/switch", {provider:p.name}); await load(); }
+        catch(e){ btn.disabled=false; btn.textContent="Use"; setBanner("Could not switch provider: "+e.message); }
+      });
+      row.appendChild(btn);
+      list.appendChild(row);
+    });
+  }
+
+  function renderTools(d){
+    const list = $("toolList");
+    list.innerHTML = "";
+    const tools = d.tools || [];
+    const blocked = tools.filter(function(t){return t.blocked;}).length;
+    $("toolsHint").textContent = tools.length + " tools · " + blocked + " blocked";
+    if(!tools.length){
+      const e = el("div","empty"); e.appendChild(el("div",null,"No tools registered.")); list.appendChild(e); return;
+    }
+    tools.forEach(function(t){
+      const row = el("div","prow");
+      const main = el("div","p-main");
+      const nm = el("div","p-name");
+      nm.appendChild(document.createTextNode(t.name));
+      nm.appendChild(el("span","badge "+(t.blocked?"off":"on"), t.blocked?"Blocked":"Allowed"));
+      main.appendChild(nm);
+      main.appendChild(el("div","p-meta", t.blocked ? "Blocked by policy — calls will be refused." : "Requires approval before running."));
+      row.appendChild(main);
+      const sw = el("button","switch");
+      sw.type = "button";
+      sw.setAttribute("role","switch");
+      sw.setAttribute("aria-checked", t.blocked ? "false" : "true");
+      sw.setAttribute("aria-label", "Allow tool "+t.name);
+      sw.addEventListener("click", async function(){
+        const nextBlocked = sw.getAttribute("aria-checked")==="true"; // currently allowed -> block
+        sw.disabled = true;
+        try { await post("/api/security/policy", {tool:t.name, blocked:nextBlocked}); await load(); }
+        catch(e){ sw.disabled=false; setBanner("Could not update policy: "+e.message); }
+      });
+      row.appendChild(sw);
+      list.appendChild(row);
+    });
+  }
+
+  function renderActivity(d){
+    const list = $("eventList");
+    list.innerHTML = "";
+    let events = (d.events || []).slice();
+    // normalise + sort newest first
+    events = events.map(function(e){
+      return { time: e.time || e.ts, tool: e.tool || e.name || "tool", decision: e.decision || e.status || "" };
+    });
+    const f = state.activityFilter;
+    if(f !== "all"){
+      events = events.filter(function(e){ return decisionClass(e.decision) === f; });
+    }
+    if(!events.length){
+      const e = el("div","empty");
+      e.appendChild(el("div","e-ico",""));
+      e.appendChild(el("div",null, f==="all" ? "No tool activity yet. Turn on Agent Mode in chat and give it a task." : "No events match this filter."));
+      list.appendChild(e);
+      return;
+    }
+    events.forEach(function(ev){
+      const row = el("div","tl " + decisionClass(ev.decision));
+      row.appendChild(el("span","t-dot"));
+      row.appendChild(el("span","t-tool", ev.tool));
+      row.appendChild(el("span","chip", ev.decision || "logged"));
+      row.appendChild(el("span","t-time", fmtTime(ev.time)));
+      list.appendChild(row);
+    });
+  }
+
+  /* ---------- provider form ---------- */
+  async function sendProvider(action){
+    const payload = {
+      name: ($("pname").value||"").trim(),
+      url: ($("purl").value||"").trim(),
+      key: $("pkey").value || "",
+      model: ($("pmodel").value||"").trim()
+    };
+    if(!payload.name || !payload.url || !payload.model){
+      $("presult").className = "note err";
+      $("presult").textContent = "Name, base URL and model are required.";
+      return;
+    }
+    $("presult").className = "note";
+    $("presult").textContent = "Working…";
+    try {
+      const r = await post("/api/providers/"+action, payload);
+      const d = await r.json().catch(function(){ return {}; });
+      if(!r.ok){ throw new Error(d.detail || d.message || ("HTTP "+r.status)); }
+      if(action === "test"){
+        $("presult").className = "note " + ((d.result||"").indexOf("fail")>=0 ? "err":"ok");
+        $("presult").textContent = "Connection: " + (d.result || "ok");
+      } else {
+        $("presult").className = "note ok";
+        $("presult").textContent = "Saved " + payload.name + ".";
+        $("pkey").value = "";
+        await load();
+      }
+    } catch(e){
+      $("presult").className = "note err";
+      $("presult").textContent = "Failed: " + e.message;
+    }
+  }
+
+  /* ---------- wire up ---------- */
+  document.querySelectorAll("#nav button").forEach(function(b){
+    b.addEventListener("click", function(){ show(b.dataset.page); });
+  });
+  document.querySelectorAll("[data-goto]").forEach(function(b){
+    b.addEventListener("click", function(){ show(b.dataset.goto); });
+  });
+  $("menuBtn").addEventListener("click", function(){ $("sidebar").classList.toggle("open"); });
+  $("refreshBtn").addEventListener("click", load);
+  $("psave").addEventListener("click", function(){ sendProvider("save"); });
+  $("ptest").addEventListener("click", function(){ sendProvider("test"); });
+  $("omni").addEventListener("click", function(){
+    $("pname").value = "omniroute";
+    $("purl").value = "http://localhost:20128/v1";
+    $("pmodel").value = "auto";
+    $("presult").className = "note";
+    $("presult").textContent = "Filled OmniRoute defaults — adjust URL if your gateway runs elsewhere.";
+  });
+  document.querySelectorAll("#routing button").forEach(function(b){
+    b.addEventListener("click", async function(){
+      try { await post("/api/routing", {mode:b.dataset.mode}); await load(); }
+      catch(e){ setBanner("Could not change routing: "+e.message); }
+    });
+  });
+  document.querySelectorAll("#actFilters button").forEach(function(b){
+    b.addEventListener("click", function(){
+      state.activityFilter = b.dataset.f;
+      document.querySelectorAll("#actFilters button").forEach(function(x){ x.setAttribute("aria-pressed", x===b?"true":"false"); });
+      if(state.data) renderActivity(state.data);
+    });
+  });
+  window.addEventListener("hashchange", function(){ show(location.hash.slice(1)); });
+
+  // boot
+  const startPage = location.hash.slice(1) || "overview";
+  show(startPage);
+  load();
+})();
 </script></body></html>"""
 
 @app.get("/security", response_class=HTMLResponse)
