@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AyhanX-Agent — the AI agent that runs in one file</title>
+<meta name="description" content="AyhanX-Agent is one file you clone and run. It plans tasks, writes and runs code inside an isolated sandbox, asks permission for anything sensitive, and routes across 23 model providers.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AyhanX-Agent — the agent that runs in one file">
+<meta property="og:description" content="One file. Sandboxed execution. Approval-gated tools. 23 providers.">
+<meta property="og:image" content="share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0c11">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="opening.css">
+<link rel="stylesheet" href="button.css">
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ================= OPENING · puppet ================= -->
+<section class="ts-puppet" id="top">
+  <nav class="menu" data-ts-menu aria-label="Primary">
+    <a rel="home" href="#top" data-ts-home><span class="wordmark"><span class="wm-mark" aria-hidden="true"></span>AyhanX-Agent</span></a>
+    <a href="#how">How it works</a>
+    <a href="#providers">Providers</a>
+    <a href="#install">Install</a>
+    <a href="https://github.com/AyhanMansur/AyhanX-Agent" target="_blank" rel="noopener" data-ts-keep>GitHub</a>
+  </nav>
+
+  <h1 class="title">The agent that<br>runs in one file.</h1>
+
+  <p class="context">Clone one file and run it. AyhanX-Agent plans a task, writes and runs the code inside an isolated sandbox, and asks your approval before anything sensitive. 23 model providers sit behind one interface.</p>
+
+  <div class="work" aria-hidden="true">
+    <svg class="agent" viewBox="0 0 210 268" role="img" aria-label="The AyhanX agent figure reaching a terminal control">
+      <g class="agent__body">
+        <path class="ink" d="M78 244 h34 a7 7 0 0 1 7 7 v4 h-48 v-4 a7 7 0 0 1 7 -7 z"/>
+        <path class="ink" d="M118 244 h34 a7 7 0 0 1 7 7 v4 h-48 v-4 a7 7 0 0 1 7 -7 z"/>
+        <rect class="torso" x="54" y="124" width="88" height="100" rx="22"/>
+        <circle class="lamp" cx="98" cy="156" r="8"/>
+        <path class="armL" d="M54 142 q-17 5 -19 27 l0 27 a8 8 0 0 0 16 0 l0 -23 a10 10 0 0 1 12 -9 z"/>
+        <g class="reach">
+          <path class="armR" d="M142 144 q23 7 27 31 l6 31 a9 9 0 0 1 -17 5 l-7 -29 a14 14 0 0 0 -18 -12 z"/>
+          <circle class="hand" cx="173" cy="209" r="11"/>
+        </g>
+        <g class="head">
+          <rect class="helmet" x="62" y="54" width="72" height="62" rx="20"/>
+          <circle class="eye" cx="85" cy="85" r="6.5"/>
+          <circle class="eye" cx="112" cy="85" r="6.5"/>
+          <path class="mouth" d="M87 104 h24 a6 6 0 0 1 0 12 h-24 a6 6 0 0 1 0 -12 z"/>
+        </g>
+        <path class="ant" d="M98 46 v-13"/>
+        <circle class="ant-tip" cx="98" cy="29" r="5"/>
+      </g>
+      <g class="terminal">
+        <rect class="term" x="150" y="188" width="56" height="44" rx="8"/>
+        <path class="term-cursor" d="M162 200 l12 8 -12 8 z"/>
+        <path class="term-line" d="M162 222 h32"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="action">
+    <a class="ts-button" href="https://github.com/AyhanMansur/AyhanX-Agent"><span>Clone &amp; run</span></a>
+    <a class="quiet-link" href="#how">How it works <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<main id="main">
+<!-- ================= WHAT ================= -->
+<section class="band" data-own="what" id="what" aria-labelledby="what-h">
+  <div class="band__inner">
+    <header class="band__head">
+      <h2 id="what-h" class="ts-title band__title">One file, a full agent.</h2>
+      <p class="band__lede">There is no installer and no dependency tree to babysit. The script finds Python, builds its own environment, and puts a chat, a web panel and a task-running agent on your machine.</p>
+    </header>
+    <div class="what-grid">
+      <div class="term" role="img" aria-label="Terminal showing bash ai.sh starting up">
+        <div class="term__bar"><span class="term__dot"></span><span class="term__dot"></span><span class="term__dot"></span><span class="term__name">ayhanx — bash</span></div>
+        <div class="term__body">
+<span class="ln"><i class="ps">⌁</i> <b>bash</b> <u>ai.sh</u></span>
+<span class="ln dim">  ✓ python → /usr/bin/python3.12</span>
+<span class="ln dim">  ✓ runtime ready</span>
+<span class="ln dim">  · provider → OmniRoute</span>
+<span class="ln"><i class="ps">▮</i> Give AyhanX-Agent a task…</span>
+        </div>
+      </div>
+      <ul class="what-list">
+        <li><b>Chat</b><span>Streaming answers from any of the 23 providers, with provider switching inside the chat.</span></li>
+        <li><b>Agent mode</b><span>Hand it a goal. It plans the steps, writes files, runs code, and reports what it did.</span></li>
+        <li><b>Web panel</b><span>The same agent in a browser, on <code>localhost</code>, with a dashboard for providers, tools and activity.</span></li>
+        <li><b>Single file</b><span>The whole application — terminal, agent, web server, sandbox checks — is embedded in <code>ai.sh</code> and generated at runtime.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DEMO ================= -->
+<section class="band band--alt" data-own="demo" id="demo" aria-labelledby="demo-h">
+  <div class="band__inner">
+    <header class="band__head">
+      <h2 id="demo-h" class="ts-title band__title">Watch a task run.</h2>
+      <p class="band__lede">The trace below is a real agent loop: the model plans, tools run in the sandbox, and the security gate asks before anything writes to disk. Press the buttons to see both outcomes.</p>
+    </header>
+    <div class="stage">
+      <div class="term term--big">
+        <div class="term__bar"><span class="term__dot"></span><span class="term__dot"></span><span class="term__dot"></span><span class="term__name">ayhanx — agent</span>
+        <span class="term__tag" id="demo-tag">idle</span></div>
+        <div class="term__body" id="demo-out" aria-live="polite">
+<span class="ln dim">Pick a scenario to replay it.</span>
+        </div>
+      </div>
+      <div class="stage__controls">
+        <button class="ctl" id="run-allowed" type="button">Run a task</button>
+        <button class="ctl ctl--ghost" id="run-blocked" type="button">Show a blocked tool</button>
+        <p class="stage__note" id="demo-note">The agent runs up to 12 tool steps. A tool the policy blocks is refused — the step is logged and the task continues.</p>
+      </div>
+    </div>
+    <div class="facts">
+      <div class="fact"><span class="fact__num">10</span><span class="fact__cap">agent tools, from file edits to shell</span></div>
+      <div class="fact"><span class="fact__num">12</span><span class="fact__cap">steps per task before the loop stops</span></div>
+      <div class="fact"><span class="fact__num">120 s</span><span class="fact__cap">approval window; no answer means no</span></div>
+      <div class="fact"><span class="fact__num">1 GiB</span><span class="fact__cap">address-space cap inside the sandbox</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOW ================= -->
+<section class="band" data-own="how" id="how" aria-labelledby="how-h">
+  <div class="band__inner">
+    <header class="band__head">
+      <h2 id="how-h" class="ts-title band__title">Every tool call passes one gate.</h2>
+      <p class="band__lede">The agent never runs untrusted code on the host. Each tool call goes through a security gate: safe tools run freely, everything else asks, and blocked tools are refused. The sandbox is the floor, the approval flow is the roof.</p>
+    </header>
+    <ol class="gates">
+      <li><span class="gates__n" aria-hidden="true">01</span><div class="gates__body"><b>The plan</b><p>The model receives the task plus the tool specs and decides which tool to call. It explains the step in the same reply.</p></div></li>
+      <li><span class="gates__n" aria-hidden="true">02</span><div class="gates__body"><b>The gate</b><p>One function, <code>run_tool</code>, sees every call. It checks the policy, records the decision, and only releases the call if it is allowed or approved.</p></div></li>
+      <li><span class="gates__n" aria-hidden="true">03</span><div class="gates__body"><b>The sandbox</b><p>Shell and Python run through bubblewrap with a private namespace, a 1&nbsp;GiB memory cap and a CPU time limit. No sandbox, no execution — it fails closed.</p></div></li>
+      <li><span class="gates__n" aria-hidden="true">04</span><div class="gates__body"><b>The approval</b><p>A sensitive tool shows its exact arguments and waits up to two minutes for a yes or no. Silence is treated as a no.</p></div></li>
+      <li><span class="gates__n" aria-hidden="true">05</span><div class="gates__body"><b>The trail</b><p>Every decision is written to the activity log, so you can review what the agent did, allowed, or blocked — later, in the web panel.</p></div></li>
+    </ol>
+    <div class="tiers">
+      <div class="tier"><span class="tier__pill tier__pill--ok">runs free</span><p><code>get_current_time</code> and <code>calculate</code> never touch the system, so they skip the gate.</p></div>
+      <div class="tier"><span class="tier__pill tier__pill--ask">asks first</span><p>File writes, edits and deletions, and running code. The dashboard can switch each one to blocked.</p></div>
+      <div class="tier"><span class="tier__pill tier__pill--no">blocked</span><p>Refused by policy and logged. A blocked tool is never silently overridden — not even by the model.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROVIDERS ================= -->
+<section class="band band--alt" data-own="providers" id="providers" aria-labelledby="prov-h">
+  <div class="band__inner">
+    <header class="band__head">
+      <h2 id="prov-h" class="ts-title band__title">23 providers, one key format.</h2>
+      <p class="band__lede">Any OpenAI-compatible endpoint works. Cloud providers use their key; local runtimes like Ollama or LM Studio need nothing at all. Routing can stick to the active provider, fall back on failure, or rotate between them.</p>
+    </header>
+    <div class="prov-grid">
+      <div class="prov-col"><span class="prov-col__cap">Cloud</span>
+        <ul class="chips">
+          <li>DeepSeek</li><li>OpenRouter</li><li>Groq</li><li>Google</li><li>Mistral</li>
+          <li>Together</li><li>Fireworks</li><li>DeepInfra</li><li>Perplexity</li>
+          <li>xAI</li><li>Cerebras</li><li>Abacus</li><li>Novita</li><li>SiliconCloud</li>
+          <li>ByteDance</li><li>Aliyun</li><li>MiniMax</li><li>EdenAI</li><li>OmniRoute</li>
+        </ul>
+      </div>
+      <div class="prov-col"><span class="prov-col__cap">Local runtimes</span>
+        <ul class="chips">
+          <li>Ollama <i>localhost:11434</i></li>
+          <li>LM Studio <i>localhost:1234</i></li>
+          <li>vLLM <i>localhost:8000</i></li>
+          <li>llama.cpp <i>localhost:8080</i></li>
+          <li>LocalAI <i>localhost:8080</i></li>
+        </ul>
+        <p class="prov-note">Local servers are probed at start-up; their model lists are pulled in live and refreshed with <code>/model refresh</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= INSTALL ================= -->
+<section class="band" data-own="install" id="install" aria-labelledby="inst-h">
+  <div class="band__inner">
+    <header class="band__head">
+      <h2 id="inst-h" class="ts-title band__title">Up and running in under a minute.</h2>
+      <p class="band__lede">Requires bash and Python 3.10–3.13. If neither is present, the script installs <code>uv</code> and pulls a private Python into your home directory — nothing system-wide is touched.</p>
+    </header>
+    <div class="steps">
+      <div class="step">
+        <span class="step__n">1</span>
+        <div>
+          <h3 class="step__h">Clone and run</h3>
+          <div class="codeblock"><code>git clone https://github.com/AyhanMansur/AyhanX-Agent
+cd AyhanX-Agent &amp;&amp; bash ai.sh</code><button class="copy" type="button" aria-label="Copy install command">Copy</button></div>
+        </div>
+      </div>
+      <div class="step">
+        <span class="step__n">2</span>
+        <div>
+          <h3 class="step__h">Pick a provider</h3>
+          <p class="step__p">The first run detects a local model server if one is running, otherwise it asks for a key. Switch at any time with <code>/provider</code> in the chat or <code>ai.sh switch &lt;name&gt;</code>.</p>
+          <div class="codeblock"><code>bash ai.sh --provider groq</code><button class="copy" type="button" aria-label="Copy provider command">Copy</button></div>
+        </div>
+      </div>
+      <div class="step">
+        <span class="step__n">3</span>
+        <div>
+          <h3 class="step__h">Open the web panel</h3>
+          <p class="step__p">The panel binds to <code>127.0.0.1</code> by default, so it stays on your machine. Your keys and chats never leave it.</p>
+          <div class="codeblock"><code>bash ai.sh web      # http://localhost:8080</code><button class="copy" type="button" aria-label="Copy web command">Copy</button></div>
+        </div>
+      </div>
+    </div>
+    <details class="callout">
+      <summary>Other entry points</summary>
+      <div class="codeblock"><code>bash ai.sh ask "summarize this repo"   # one-shot answer
+bash ai.sh health                       # connection check
+bash ai.sh domain example.com [cert key]   # HTTPS via Caddy</code></div>
+    </details>
+  </div>
+</section>
+
+<!-- ================= CLI ================= -->
+<section class="band band--alt" data-own="cli" id="cli" aria-labelledby="cli-h">
+  <div class="band__inner">
+    <header class="band__head">
+      <h2 id="cli-h" class="ts-title band__title">In the chat</h2>
+      <p class="band__lede">The terminal speaks a small set of commands, shown here exactly as the app defines them.</p>
+    </header>
+    <div class="cmd-table" role="table" aria-label="Chat commands">
+      <div class="cmd" role="row"><code class="cmd__k">/agent</code><span class="cmd__v">toggle agent mode — the full tool loop</span></div>
+      <div class="cmd" role="row"><code class="cmd__k">/provider add &lt;name&gt;</code><span class="cmd__v">add a provider with URL, key and model</span></div>
+      <div class="cmd" role="row"><code class="cmd__k">/provider &lt;name&gt;</code><span class="cmd__v">switch the active provider</span></div>
+      <div class="cmd" role="row"><code class="cmd__k">/model refresh</code><span class="cmd__v">pull live model lists from a local server</span></div>
+      <div class="cmd" role="row"><code class="cmd__k">/model add &lt;name&gt;</code><span class="cmd__v">add a custom model</span></div>
+      <div class="cmd" role="row"><code class="cmd__k">/save [name]</code><span class="cmd__v">persist the conversation</span></div>
+      <div class="cmd" role="row"><code class="cmd__k">/load &lt;name&gt;</code><span class="cmd__v">resume a saved conversation</span></div>
+      <div class="cmd" role="row"><code class="cmd__k">/system [text]</code><span class="cmd__v">set the system prompt</span></div>
+      <div class="cmd" role="row"><code class="cmd__k">/info · /chats · /history</code><span class="cmd__v">config, saved chats, transcript</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CLOSE ================= -->
+<section class="close" data-own="close" aria-labelledby="close-h">
+  <div class="close__inner">
+    <h2 id="close-h" class="ts-title close__title">The next agent<br>should fit in one file.</h2>
+    <div class="close__row">
+      <a class="ts-button" href="https://github.com/AyhanMansur/AyhanX-Agent"><span>Clone &amp; run</span></a>
+      <a class="quiet-link" href="https://github.com/AyhanMansur/AyhanX-Agent/issues">Report an issue</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="foot__inner">
+    <span class="wordmark wordmark--small"><span class="wm-mark" aria-hidden="true"></span>AyhanX-Agent</span>
+    <nav class="foot__nav" aria-label="Footer">
+      <a href="#how">How it works</a>
+      <a href="#providers">Providers</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/AyhanMansur/AyhanX-Agent" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <p class="foot__meta">Built by AyhanMansur · part of the AyhanX ecosystem · keys stay on your machine</p>
+  </div>
+</footer>
+<script src="menu.js" defer></script>
+<script src="main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+/* AyhanX-Agent opening — fixed desktop layout.
+   Desktop: top nav row, then a two-column hero (copy left, figure right).
+   Mobile: stacked, figure first, centered.
+   Uses the flat children of .ts-puppet: .menu, .title, .context, .work, .action */
+.ts-puppet {
+  box-sizing: border-box;
+  background: transparent;
+  font-family: "Public Sans", system-ui, sans-serif;
+}
+
+/* ---------------- desktop ---------------- */
+@media (min-width: 761px) {
+  .ts-puppet {
+    display: grid;
+    max-width: 1120px;
+    margin-inline: auto;
+    padding: 0 clamp(1rem, 4vw, 2.5rem);
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas:
+      "menu  menu"
+      "title work"
+      "ctx   work"
+      "act   act";
+    column-gap: clamp(2rem, 5vw, 4rem);
+    row-gap: 0;
+    align-content: start;
+  }
+  .ts-puppet > .menu {
+    grid-area: menu;
+    display: flex;
+    flex-wrap: nowrap;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 1.4rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid rgb(255 255 255 / .08);
+    margin-bottom: clamp(3rem, 8vh, 5rem);
+    font-size: 1rem;
+  }
+  .ts-puppet > .menu > :is([rel~=home],[data-ts-home]) {
+    font-size: 1.25rem;
+  }
+  .ts-puppet > .menu > [data-ts-keep] { margin-left: auto; }
+
+  .ts-puppet > .title {
+    grid-area: title;
+    align-self: end;
+    font-weight: 350;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+    font-size: clamp(2.6rem, 4.6vw, 4.4rem);
+    margin: 0 0 1.1rem;
+    text-wrap: balance;
+    min-inline-size: 0;
+  }
+  .ts-puppet > .context {
+    grid-area: ctx;
+    align-self: start;
+    font-size: clamp(1.05rem, 1.3vw, 1.3rem);
+    color: var(--ink-2, #c7ccd8);
+    line-height: 1.55;
+    max-inline-size: 52ch;
+    min-inline-size: 0;
+    margin: 0 0 1.8rem;
+  }
+  .ts-puppet > .work {
+    grid-area: work;
+    display: grid;
+    place-items: center;
+    align-self: center;
+    min-inline-size: 0;
+    overflow: visible;
+  }
+  .ts-puppet > .work :is(img, svg) {
+    margin: 0;
+    max-block-size: none;
+  }
+  .ts-puppet > .action {
+    grid-area: act;
+    justify-self: start;
+    padding: 0 0 clamp(3rem, 8vh, 5.5rem);
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+    flex-wrap: wrap;
+  }
+}
+
+/* ---------------- mobile ---------------- */
+@media (max-width: 760px) {
+  .ts-puppet {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+    padding: 0 1.25rem;
+    margin-inline: auto;
+    width: 100%;
+  }
+  .ts-puppet > .menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.1rem;
+    justify-content: center;
+    width: 100%;
+    padding: 1rem 0;
+    font-size: 1rem;
+  }
+  .ts-puppet > .work {
+    order: -1;
+    margin-top: 1rem;
+  }
+  .ts-puppet > .work :is(img, svg) {
+    margin-inline: auto;
+  }
+  .ts-puppet > .title {
+    font-weight: 350;
+    letter-spacing: -0.03em;
+    font-size: clamp(1.9rem, 8vw, 3rem);
+    line-height: 1.05;
+    margin: 1rem 0 .8rem;
+  }
+  .ts-puppet > .context {
+    font-size: 1rem;
+    color: var(--ink-2, #c7ccd8);
+    line-height: 1.55;
+    max-inline-size: 46ch;
+    margin: 0 auto 1.6rem;
+  }
+  .ts-puppet > .action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding-bottom: 2.5rem;
+  }
+}
