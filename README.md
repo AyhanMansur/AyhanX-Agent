@@ -1,5 +1,7 @@
 <div align="center">
-<img width="1856" height="930" alt="AyhanX-Agent" src="https://github.com/user-attachments/assets/fc0c67f3-4952-4ffa-a774-d7c6925ca731">
+  <a href="https://youtu.be/X8XglU0Kcoo">
+  <img width="1856" height="930" alt="AyhanX-Agent demo" src="https://img.youtube.com/vi/X8XglU0Kcoo/maxresdefault.jpg">
+</a>
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=24&pause=1200&color=40E0D0&center=true&vCenter=true&width=680&lines=AyhanX-Agent;Premium+terminal+chat+for+all+LLMs;24+providers+%7C+Apple-style+UI;Streaming+%7C+Agent+Mode+%7C+Web+UI;One+file.+Zero+config." alt="Typing animation"/>
 </a>
 <br/>
